@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Dewline</title>
+<script>
+/* Exhibit settings. The last point of each hourly series supplies its cloudiness reading. */
+const Dewline = {
+  brand: 'Dewline',
+  copy: {
+    title: 'Water quality exhibit',
+    heading: ['What’s in', 'a drop?'],
+    simulated: 'Simulated data', reset: 'Reset', compare: 'Compare samples',
+    previous: 'Previous sample', next: 'Next sample', sample: 'Sample',
+    sampleList: 'Water samples', ph: 'pH level', cloud: 'Cloudiness', unit: 'NTU',
+    trace: 'Cloudiness over 24\u00a0hours', close: 'Close comparison',
+    choose: 'Pick a sample to compare it with {source}.',
+    guide: 'A lower pH means more acidic water. A higher NTU reading means cloudier water.',
+    tablePH: 'pH', tableCloud: 'Cloudiness',
+    specimen: 'A clear drop refracts the grid above a ripple.',
+    restored: 'Reset to'
+  },
+  colors: {
+    ink:'#16191b', muted:'#505b62', ice:'#eff3f6',
+    grid:'#aebbc4', frost:'#ffffff', shade:'#788997', steel:'#586e7a',
+    silver:'#94989a', mist:'#e0e5e9', rose:'#ff94b1', mint:'#68dbb0',
+    focus:'#12688a', status:'#65988a', selected:'#e8f0f2'
+  },
+  type: '"Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
+  samples: [
+    { name:'Spring water', ph:7.2, tint:'#93cfd0', strength:0.11, line:'#4e717a',
+      series:[1.2,1.3,1.25,1.4,1.65,1.45,1.5,1.35,1.7,2.1,1.9,1.85,
+              1.6,1.75,1.5,1.45,1.55,1.95,2.2,1.95,2.0,1.7,1.6,1.8] },
+    { name:'Rainwater', ph:5.8, tint:'#e6a4c9', strength:0.34, line:'#905775',
+      series:[0.7,0.72,0.65,0.75,0.7,0.85,0.95,1.15,0.97,0.8,0.86,0.72,
+              0.65,0.62,0.58,0.64,0.7,0.75,0.58,0.48,0.52,0.45,0.5,0.4] },
+    { name:'River water', ph:7.6, tint:'#95c1fc', strength:0.42, line:'#466a98',
+      series:[3.5,3.4,3.8,4.6,4.3,4.1,3.9,4.2,3.9,4.4,4.6,4.7,
+              4.6,4.9,5.3,5.2,5.8,6.6,7.2,7.1,6.6,6.5,6.7,6.2] },
+    { name:'Pond water', ph:8.1, tint:'#97d698', strength:0.46, line:'#496f50',
+      series:[9.2,9.8,10.5,10.6,11.4,11.0,10.9,11.5,11.2,11.1,10.8,11.1,
+              11.2,12.1,12.8,12.9,13.8,13.2,13.7,14.0,14.8,14.2,13.9,14.2] }
+  ],
+  /* Media geometry in local coordinates, independent of display size. */
+  art: {
+    symbol: 'M17.1 2.8C15.5 8.1 4 16.9 4 24.5a13 13 0 0 0 26 0C30 16.9 20.5 9 17.1 2.8Z M4.5 27.7C10.3 33.1 20.5 29.4 24.8 14.1 M7.7 33.6C15.5 36.5 24.5 30.7 28.4 20.1',
+    icons: {
+      reset: 'M3.6 9.4A8.7 8.7 0 1 1 4.8 17M3.6 3.8v5.7h5.7',
+      compare: 'M3 12h17m-7-7 7 7-7 7',
+      previous: 'm14.5 5.5-6.5 6.5 6.5 6.5',
+      next: 'm9.5 5.5 6.5 6.5-6.5 6.5',
+      ph: 'M12 2C10.5 5.1 5 10.1 5 14.6a7 7 0 1 0 14 0C19 10.1 13.5 5.1 12 2Z M5.1 14.1c5.1-4 8.5 3.6 13.7-.2',
+      cloud: 'M2 7q2.5-2.8 5 0t5 0 5 0 5 0M2 12q2.5-2.8 5 0t5 0 5 0 5 0M2 17q2.5-2.8 5 0t5 0 5 0 5 0',
+      close: 'm6 6 12 12M18 6 6 18',
+      current: 'm4.5 12 5 5 10-11'
+    },
+    glints: [
+      [[.167,.383,.217,.263,.396,.087,.535,.064,.395,.113,.28,.285,.167,.383],.78],
+      [[.715,.134,.771,.192,.794,.283,.807,.34,.777,.286,.756,.201,.715,.134],.8],
+      [[.859,.426,.916,.554,.868,.742,.767,.82,.854,.699,.885,.589,.859,.426],.79],
+      [[.113,.626,.123,.776,.287,.912,.43,.935,.268,.898,.166,.742,.113,.626],.7],
+      [[.228,.34,.248,.281,.467,.109,.477,.139,.465,.168,.352,.223,.228,.34],.8],
+      [[.75,.788,.817,.716,.842,.593,.842,.534,.860,.614,.847,.736,.75,.788],.41]
+    ],
+    // Cubic segments of the glass contour, in fractions of its height.
+    crown:[0.117,0],
+    contour:[
+      [0.243,0,0.292,0.097,0.340,0.214],
+      [0.393,0.343,0.468,0.402,0.462,0.561],
+      [0.457,0.698,0.397,0.842,0.294,0.911],
+      [0.203,0.972,0.099,0.986,-0.012,0.997],
+      [-0.155,1.011,-0.274,0.941,-0.349,0.864],
+      [-0.441,0.768,-0.481,0.651,-0.452,0.508],
+      [-0.422,0.361,-0.307,0.291,-0.206,0.190],
+      [-0.102,0.086,0.006,0,0.117,0]
+    ],
+    centerY:0.556, rings:[0.141,0.241,0.364,0.507,0.675]
+  }
+};
+const root = document.documentElement;
+for (const [key, value] of Object.entries(Dewline.colors)) root.style.setProperty('--'+key, value);
+root.style.setProperty('--type', Dewline.type);
+document.title = Dewline.brand+' • '+Dewline.copy.title;
+</script>
+<style>
+*, *::before, *::after { box-sizing:border-box }
+:root { font-family:var(--type); background:var(--ice); color:var(--ink); -webkit-font-smoothing:antialiased }
+body,h1,h2,p,figure,dl,dd { margin:0 }
+button {
+  min-height:44px; min-width:44px; padding:0; font:inherit; color:inherit;
+  border:0; background:transparent; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation; transition:color .22s, border-color .22s, background-color .22s, transform .22s;
+}
+button:focus-visible { outline:3px solid var(--focus); outline-offset:4px }
+button:active { transform:scale(.966) }
+svg { display:block; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none }
+::selection { background:var(--mint);color:var(--ink) }
+.exhibit {
+  --gutter:clamp(28px,5vw,108px);
+  --inset:max(7.3vw, (100vw - 1690px) / 2);
+  --drop:min(35.8vw,56vh,760px);
+  --drop:min(35.8vw,56svh,760px);
+  --axis:44%;
+  display:grid; grid-template-columns:27% 46% 27%; position:relative; isolation:isolate;
+  min-height:100vh; min-height:100svh; min-height:max(620px,100svh);
+}
+#field { position:absolute; inset:0; z-index:-1; width:100%; height:100%; pointer-events:none }
+header {
+  position:absolute; top:clamp(24px,4.55vh,70px); inset-inline:var(--gutter);
+  display:flex; align-items:center; justify-content:space-between; z-index:1;
+}
+.brand,.tools,.status,.reset,.compare,.selector,.round,.reading dt,.reading dd,.trace figcaption,.modal-top,.source {
+  display:flex; align-items:center;
+}
+.brand { gap:10px; font-size:clamp(27px,2.1vw,38px); font-weight:500; letter-spacing:-.052em; line-height:1 }
+.brand svg { width:1.05em; height:1.28em; stroke-width:2.25 }
+.tools { gap:clamp(16px,1.95vw,34px); font-size:clamp(14px,1.05vw,19px); letter-spacing:-.015em }
+.status { color:var(--muted); gap:10px; font-size:.94em }
+.status::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--status) }
+.divider { width:1px; height:20px; background:var(--silver);opacity:.46 }
+.reset { border-radius:9px; gap:8px; letter-spacing:-.015em; font-weight:450 }
+.reset svg { width:1.27em; height:1.27em; transition:transform .4s }
+.intro { margin-left:var(--inset); align-self:center; width:max-content; transform:translateY(-8%); z-index:1 }
+h1 { font-size:clamp(46px,min(5.4vw,9.6vh),116px); font-weight:300; line-height:1.01; letter-spacing:-.047em; word-spacing:.028em; margin-left:-.047em; color:var(--ink) }
+h1 span { display:block }
+.compare {
+  font-size:clamp(15px,1.15vw,21px); padding:0 1.35em 0 1.5em;
+  margin-top:clamp(29px,4.1vh,60px); height:clamp(52px,3.98vw,71px); gap:1.42em;
+  border:1.25px solid var(--ink); border-radius:99px; letter-spacing:-.018em; font-weight:400;
+}
+.compare svg { width:1.34em; height:1.34em; stroke-width:1.5; transition:transform .25s }
+.specimen { position:relative; min-width:0; align-self:stretch }
+#glass {
+  display:block; position:absolute; width:var(--drop); height:var(--drop); left:50%; top:var(--axis);
+  transform:translate(-50%,-50%); pointer-events:none;
+}
+.selector {
+  position:absolute; left:50%; top:calc(var(--axis) + .798 * var(--drop));
+  transform:translate(-50%,-50%); gap:clamp(13px,1.4vw,30px); width:max-content;
+}
+.round {
+  width:clamp(44px,3.25vw,56px); aspect-ratio:1; border:1px solid color-mix(in srgb,var(--muted) 42%,transparent);
+  border-radius:50%; justify-content:center; background:color-mix(in srgb,var(--frost) 18%,transparent);
+}
+.round svg { width:20px; height:20px; stroke-width:1.55 }
+.caption { text-align:center; min-width:clamp(130px,10.65vw,205px) }
+.sample-counter {
+  font-size:clamp(11px,.82vw,14px); font-weight:500; letter-spacing:.13em; color:var(--muted);
+  text-transform:uppercase; font-variant-numeric:tabular-nums;
+}
+.sample-name { margin-top:5px; font-size:clamp(20px,1.55vw,29px); letter-spacing:-.035em; font-weight:450 }
+.readouts {
+  display:grid; gap:clamp(13px,1.22vw,22px); justify-self:end; align-self:center; margin-right:var(--inset);
+  width:clamp(210px,17.5vw,340px); transform:translateY(-2%); font-size:clamp(15px,1.1vw,21px);
+}
+.reading {
+  border-radius:clamp(18px,1.47vw,29px); padding:1.3em min(1.55vw,1.45em) 1.2em;
+  background:linear-gradient(115deg,rgba(255,255,255,.61),rgba(255,255,255,.23));
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 12px 36px -12px rgba(66,85,101,.13),0 2px 5px rgba(60,88,104,.025),inset 0 1px 1px white;
+  backdrop-filter:blur(13px); -webkit-backdrop-filter:blur(13px);
+}
+.reading dt { justify-content:space-between; letter-spacing:-.014em; color:var(--muted) }
+.reading svg { width:1.38em; height:1.38em; stroke-width:1.4 }
+.reading dd { margin-top:.6em; gap:.38em; align-items:baseline; font-variant-numeric:tabular-nums }
+.value { font-size:clamp(37px,3.43vw,66px); font-weight:300; letter-spacing:-.053em; line-height:1.04 }
+.unit { font-size:.92em; color:var(--muted); letter-spacing:-.015em }
+.reference { white-space:nowrap; font-size:.77em; margin-left:auto; text-align:right; line-height:1.4; color:var(--muted); align-self:end }
+.reference:empty { display:none }
+.reference b { display:block; font-size:1.28em; font-weight:400; color:var(--ink) }
+.trace { margin:.65em .83em 0; color:var(--muted) }
+.trace figcaption { font-size:.84em; letter-spacing:-.006em }
+.trace svg { width:100%; height:3.24em; margin-top:.55em; overflow:visible; color:var(--line,var(--steel)) }
+#curve { stroke-width:1.65; vector-effect:non-scaling-stroke }
+#end { fill:currentColor; stroke:var(--frost); stroke-width:1.5 }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+dialog {
+  border:1px solid var(--frost); color:var(--ink); border-radius:28px; padding:28px 30px 32px;
+  margin:auto; width:min(510px,calc(100% - 28px)); background:rgba(248,251,252,.98);
+  box-shadow:0 18px 80px rgba(38,55,68,.14); max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px);
+}
+dialog::backdrop { background:rgba(100,117,127,.18); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px) }
+.modal-top { justify-content:space-between }
+.modal-top .round { width:44px; flex:none }
+h2 { font-weight:400; font-size:30px; letter-spacing:-.045em }
+#guide { font-size:14px; margin-block:16px 0; line-height:1.45; text-wrap:pretty }
+dialog p { color:var(--muted); line-height:1.5; margin:7px 0 22px; font-size:15px }
+.row { width:100%; padding:0 15px; display:grid; align-items:center; grid-template-columns:1fr 12% 32% 7%; gap:1%; font-variant-numeric:tabular-nums; text-align:right }
+.labels { color:var(--muted); font-size:13px; padding-bottom:10px }
+.labels span:first-child { text-align:left }
+.row.choice { border-radius:14px; min-height:67px; font-size:16px; letter-spacing:-.015em; margin-top:3px }
+.choice[aria-pressed=true] { background:var(--selected) }
+.choice svg { visibility:hidden; width:18px; justify-self:end; stroke-width:2 }
+.choice[aria-pressed=true] svg { visibility:visible }
+.source { gap:10px; text-align:left }
+.swatch { width:21px; height:21px; flex:none; border-radius:50%; background:radial-gradient(circle at 32% 26%,white 4%, transparent 26%), radial-gradient(circle at 39% 33%,white 0%,var(--tint) 73%,white 90%); box-shadow:inset 0 0 0 1px #0001 }
+@media (hover:hover) {
+  .compare:hover { background-color:var(--ink); color:var(--ice) }
+  .compare:hover svg { transform:translateX(3px) }
+  .round:hover { background-color:var(--frost); border-color:var(--muted) }
+  .reset:hover svg { transform:rotate(-60deg) }
+  .choice:hover { background:var(--mist) }
+}
+@media (min-width:861px) and (max-width:1100px) {
+  .exhibit { --inset:5vw; --drop:min(37vw,54svh) }
+  .readouts { width:clamp(198px,20vw,216px); font-size:14px }
+  .reading { padding:1.15em 1.08em }
+  .compare { font-size:14px; gap:.9em; padding:0 1.2em }
+}
+@media (max-width:860px) {
+  .exhibit {
+    --gutter:clamp(18px,5.8vw,40px);
+    --drop:min(74vw,36svh,425px);
+    display:flex; flex-direction:column; align-items:center; justify-content:space-evenly;
+    padding:0 var(--gutter) max(16px,env(safe-area-inset-bottom)); min-height:100vh; min-height:100svh;
+  }
+  header { position:relative; inset:auto; width:100%; margin-top:max(12px,env(safe-area-inset-top)) }
+  .brand { font-size:clamp(21px,5.8vw,28px); gap:6px }
+  .tools { gap:clamp(10px,3.3vw,24px); font-size:clamp(13px,3.6vw,16px) }
+  .status,.reset { gap:6px }
+  .status::before { width:6px; height:6px }
+  .divider { height:16px }
+  .intro { transform:none; text-align:center; width:100%; margin:clamp(16px,2.6svh,35px) 0 0 }
+  h1 { font-size:clamp(34px,10.6vw,60px); line-height:1.06; letter-spacing:-.043em; word-spacing:.01em }
+  h1 span { display:inline }
+  .compare { margin:clamp(14px,2svh,22px) auto 0; font-size:15px; gap:1.15em; height:46px; padding-inline:1.32em 1.15em }
+  .specimen { height:calc(var(--drop) * 1.24 + 48px); margin-top:clamp(12px,2.3svh,36px) }
+  #glass { top:0; transform:translateX(-50%) }
+  .selector { top:auto; bottom:0; transform:translateX(-50%); gap:10px }
+  .sample-name { font-size:19px; margin-top:3px }
+  .sample-counter { font-size:10px }
+  .readouts {
+    width:100%; max-width:480px; margin:clamp(16px,2.45svh,32px) 0 0;
+    transform:none; gap:9px; font-size:15px;
+  }
+  .reading { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; border-radius:17px; min-height:64px }
+  .reading dt { flex-direction:row-reverse; gap:10px }
+  .reading dd { margin-top:0; gap:7px }
+  .value { font-size:2.1em }
+  .unit { font-size:.87em }
+  .reference { align-self:center; margin-left:8px; font-size:11px; line-height:1.2 }
+  .reference b { font-size:1.14em; margin-top:2px }
+  .trace { margin:8px 10px 0; display:flex; align-items:center; justify-content:space-between }
+  .trace svg { width:46%; margin:0; height:40px }
+  .trace figcaption { max-width:48%; font-size:13px; line-height:1.35 }
+}
+@media (max-width:500px) {
+  dialog { padding:20px 15px 22px; border-radius:22px }
+  h2 { font-size:clamp(21px,6vw,27px) }
+  .modal-top,dialog p { margin-inline:5px }
+  dialog p { font-size:14px }
+  .row { grid-template-columns:1fr 12% 32% 9%; padding-inline:9px; font-size:12px }
+  .labels span:last-child { max-width:76px; justify-self:end; line-height:1.3 }
+  .choice svg { width:16px }
+  .row.choice { font-size:14px; min-height:62px }
+  .swatch { width:16px; height:16px }
+  .source { gap:6px }
+  .row.choice { white-space:nowrap }
+}
+@media (max-width:365px) {
+  .exhibit { --gutter:15px }
+  .tools { font-size:12px; gap:9px }
+  .brand { font-size:20px }
+  .reading { padding:11px 13px; font-size:14px; min-height:58px }
+  .reading dt { gap:6px }
+  .reference { margin-left:2px }
+  .trace svg { width:42% }
+  .trace figcaption { max-width:52% }
+  #guide { font-size:13px; margin-top:13px }
+  .row.choice { font-size:13px }
+  .row { grid-template-columns:1fr 12% 31% 9%; padding-inline:6px }
+  .swatch { width:13px;height:13px }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition:none!important; animation:none!important }
+  button:active, .reset:hover svg, .compare:hover svg { transform:none }
+}
+</style>
+</head>
+<body>
+<main class="exhibit" id="exhibit">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 34 40" aria-hidden="true"><path id="symbol"/></svg>
+      <span id="brand"></span>
+    </div>
+    <div class="tools">
+      <span class="status" data-copy="simulated"></span><span class="divider"></span>
+      <button id="reset" class="reset" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path data-icon="reset"/></svg>
+        <span data-copy="reset"></span>
+      </button>
+    </div>
+  </header>
+  <div class="intro">
+    <h1 id="heading"></h1>
+    <button id="compare" class="compare" type="button" aria-haspopup="dialog" aria-controls="picker">
+      <span data-copy="compare"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path data-icon="compare"/></svg>
+    </button>
+  </div>
+  <figure class="specimen">
+    <canvas id="glass" role="img"></canvas>
+    <figcaption class="selector">
+      <button class="round" id="previous" type="button" data-label="previous">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path data-icon="previous"/></svg>
+      </button>
+      <div class="caption">
+        <div class="sample-counter" id="counter"></div>
+        <div id="name" class="sample-name"></div>
+      </div>
+      <button class="round" id="next" type="button" data-label="next">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path data-icon="next"/></svg>
+      </button>
+    </figcaption>
+  </figure>
+  <div class="readouts">
+    <dl class="reading">
+      <dt><span data-copy="ph"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path data-icon="ph"/></svg>
+      </dt>
+      <dd><span id="ph" class="value"></span><span class="reference" id="ph-ref"></span></dd>
+    </dl>
+    <dl class="reading">
+      <dt><span data-copy="cloud"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path data-icon="cloud"/></svg>
+      </dt>
+      <dd><span id="cloud" class="value"></span><span data-copy="unit" class="unit"></span><span class="reference" id="cloud-ref"></span></dd>
+    </dl>
+    <figure class="trace">
+      <figcaption data-copy="trace"></figcaption>
+      <svg id="plot" viewBox="0 0 210 48" role="img" preserveAspectRatio="none">
+        <defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="currentColor" stop-opacity=".16"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path id="area" fill="url(#wash)" stroke="none"/>
+        <path id="curve"/>
+        <circle id="end" r="3.8" cx="208"/>
+      </svg>
+    </figure>
+  </div>
+  <p id="announcement" class="sr-only" role="status" aria-atomic="true"></p>
+</main>
+<dialog id="picker" aria-labelledby="modal-title" aria-describedby="choose guide">
+  <div class="modal-top">
+    <h2 id="modal-title" data-copy="compare"></h2>
+    <button type="button" class="round" id="close" data-label="close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path data-icon="close"/></svg>
+    </button>
+  </div>
+  <p id="choose" data-copy="choose"></p>
+  <div class="row labels" aria-hidden="true">
+    <span data-copy="sample"></span><span data-copy="tablePH"></span>
+    <span><span data-copy="tableCloud"></span> (<span data-copy="unit"></span>)</span>
+  </div>
+  <div id="samples" role="group" data-label="sampleList"></div>
+  <p id="guide" data-copy="guide"></p>
+</dialog>
+<script>
+'use strict';
+const {copy,colors,art,samples} = Dewline;
+const byId = id => document.getElementById(id);
+const field = byId('field'), glass = byId('glass'), exhibit = byId('exhibit');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const currentCloud = sample => sample.series.at(-1).toFixed(1);
+const rgb = hex => [1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
+const alpha = (hex,a) => 'rgba('+rgb(hex).join(',')+','+a+')';
+const {sin,cos,abs,min,max,sqrt,atan2,PI,round} = Math;
+const tau = 2*PI;
+let active = 0, geometry, lens;
+
+byId('symbol').setAttribute('d',art.symbol);
+byId('brand').textContent=Dewline.brand;
+for(const node of document.querySelectorAll('[data-copy]')){
+  node.textContent=copy[node.dataset.copy].replace('{source}',samples[0].name.toLowerCase());
+}
+for(const node of document.querySelectorAll('[data-label]')) node.setAttribute('aria-label',copy[node.dataset.label]);
+copy.heading.forEach((text,i)=>{
+  const line=document.createElement('span');
+  line.textContent=text;
+  if(i) byId('heading').append(' ');
+  byId('heading').append(line);
+});
+
+/* Perspective plane. The lens below samples the same grid in inverse projection. */
+function drawField(g) {
+  const {width:w,height:h,cx,cy,size:s,spacing,depth,ratio:dpr,mobile}=g;
+  field.width=round(w*dpr); field.height=round(h*dpr);
+  const ctx=field.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const frost=ctx.createRadialGradient(cx,cy-s*.32,0,cx,cy,max(.69*w,.76*h));
+  frost.addColorStop(0,colors.frost);
+  frost.addColorStop(.55,colors.ice);
+  frost.addColorStop(1,colors.mist);
+  ctx.fillStyle=frost;ctx.fillRect(0,0,w,h);
+  const fade=ctx.createLinearGradient(0,0,0,h);
+  fade.addColorStop(0,alpha(colors.grid,.025));
+  fade.addColorStop(.16,alpha(colors.grid,.14));
+  fade.addColorStop(.52,alpha(colors.grid,.34));
+  fade.addColorStop(.85,alpha(colors.grid,.35));
+  fade.addColorStop(1,alpha(colors.grid,.23));
+  ctx.strokeStyle=fade;ctx.lineWidth=mobile?.76:.9;
+  ctx.beginPath();
+  for(let k=-50;k<=50;k++){
+    const x=(k+.5)*spacing;
+    ctx.moveTo(cx+x*(1-cy/depth),0);
+    ctx.lineTo(cx+x*(1+(h-cy)/depth),h);
+    const t=(k+.37)*spacing*.695;
+    if(t>=depth)continue;
+    const y=cy+t/(1-t/depth);
+    if(y<0||y>h)continue;
+    ctx.moveTo(0,y);ctx.lineTo(w,y);
+  }
+  ctx.stroke();
+  drawRipple(ctx,cx,cy+s*.63,s);
+}
+
+function drawRipple(ctx,x,y,s) {
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  function pool(dx,dy,rx,ry,color,opacity) {
+    ctx.save();ctx.translate(dx,dy);ctx.scale(rx,ry);
+    const light=ctx.createRadialGradient(0,0,0,0,0,1);
+    light.addColorStop(0,alpha(color,opacity));light.addColorStop(.54,alpha(color,.46*opacity));light.addColorStop(1,alpha(color,0));
+    ctx.fillStyle=light;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  pool(0,0,.75,.102,colors.frost,.68);
+  pool(.012,.001,.492,.075,colors.shade,.34);
+  pool(0,-.003,.252,.032,colors.steel,.32);
+  pool(.006,-.005,.136,.017,colors.steel,.18);
+  const shine=ctx.createLinearGradient(-.48,0,.48,0);
+  for(const [position,a] of [[0,.9],[.18,.25],[.28,1],[.49,.6],[.65,.98],[.83,.31],[1,1]])
+    shine.addColorStop(position,alpha(colors.frost,a));
+  function ring(r,dy,thick,color,opacity) {
+    ctx.beginPath();ctx.ellipse(0,dy,r,r*.143,0,0,tau);
+    ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.globalAlpha=opacity;ctx.stroke();
+  }
+  art.rings.forEach((r,i)=>{
+    const brightness=[.78,1,.8,.58,.27][i];
+    ring(r,0,.014,colors.steel,.073*brightness);
+    ring(r-.001,-.004,.0045,colors.steel,.16*brightness);
+    ring(r,-.0028,.0031,colors.shade,.38*brightness);
+    ring(r,.0015,.0054,shine,brightness);
+    ring(r+.004,.0045,.0017,colors.steel,.39*brightness);
+    ring(r+.006,.0063,.0017,shine,brightness);
+  });
+  ctx.globalAlpha=1;
+  pool(-.165,.022,.129,.01,colors.frost,.8);
+  pool(.19,-.013,.1,.013,colors.frost,.9);
+  pool(.068,.041,.163,.007,colors.frost,.84);
+  ctx.restore();
+}
+
+/* Build a polar displacement map from the original asymmetric Bézier contour.
+   Each ray carries its surface distance and the width of the reflected bands. */
+const rays=4096, rayIndex=rays/tau;
+const silhouette=new Float64Array(rays);
+function profile() {
+  let [x0,y0]=art.crown, prevAngle=-1,prevR=0;
+  for(const [x1,y1,x2,y2,x3,y3] of art.contour){
+    for(let j=0;j<=1500;j++){
+      const t=j/1500,u=1-t;
+      const x=x0*u*u*u+3*x1*u*u*t+3*x2*u*t*t+x3*t*t*t;
+      const y=y0*u*u*u+3*y1*u*u*t+3*y2*u*t*t+y3*t*t*t-art.centerY;
+      let a=(atan2(y,x)+PI)*rayIndex, r=sqrt(x*x+y*y);
+      if(prevAngle>=0){
+        if(a<prevAngle-1)a+=rays;
+        for(let i=Math.floor(prevAngle)+1;i<=a;i++)
+          silhouette[i%rays]=prevR+(r-prevR)*(i-prevAngle)/(a-prevAngle);
+      }
+      prevAngle=a%rays;prevR=r;
+    }
+    x0=x3;y0=y3;
+  }
+}
+profile();
+const clamp=x=>x<0?0:x>1?1:x;
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const falloff = Float32Array.from({length:2049},(_,i)=>Math.exp(-((i/512)**2)));
+const peak=x=>abs(x)>=4?0:falloff[(abs(x)*512)|0];
+const gleam=(a,center,span)=>peak((abs(a-center)>PI?tau-abs(a-center):a-center)/span);
+const distanceToLine=x=>abs(x-round(x));
+
+function makeLens(g) {
+  const {size:s,spacing,depth,ratio}=g;
+  const N=min(1500,round(s*max(1.55,ratio)));
+  glass.width=N; glass.height=N;
+  const ctx=glass.getContext('2d',{willReadFrequently:true});
+  const frame=ctx.createImageData(N,N);
+  const raw=new Uint8ClampedArray(N*N*4), tint=new Float32Array(N*N);
+  const pink=rgb(colors.rose), green=rgb(colors.mint);
+  const arc=[];
+  for(let i=0;i<rays;i++){
+    const a=i/rayIndex-PI;
+    const f=1+.35*sin(3*a-.1)+.19*sin(5*a-.9)+.10*cos(7*a+.9);
+    const width=f*(1+.74*gleam(a,1.64,.44)+.55*gleam(a,-.45,.6));
+    const rim=.68+.24*sin(3*a+1.8)+.16*cos(8*a+.7);
+    const reflection=gleam(a,-2.12,.44)+.76*gleam(a,-.44,.32)+.87*gleam(a,2.85,.25)+.6*gleam(a,1.16,.35);
+    const shadow=.43+.3*cos(5*a-.1)+.1*sin(11*a)+.34*gleam(a,1.65,.42);
+    const mix=smooth(.53+sin(a*2+.3)*.45+cos(a)*.69);
+    const band=.105+.048*cos(3*a-.4)+.021*sin(7*a+1.4)+.044*gleam(a,1.43,.52)+.007*sin(11*a+.9);
+    arc.push({width,rim,reflection,shadow,band,
+      red:255-(pink[0]*(1-mix)+green[0]*mix),
+      blue:255-(pink[2]*(1-mix)+green[2]*mix),
+      lime:255-(pink[1]*(1-mix)+green[1]*mix),
+      flank:gleam(a,.04,.6)+gleam(a,2.98,.54),
+      foot:gleam(a,1.51,.84),
+      glint:gleam(a,-2.17,.36)+gleam(a,-.91,.14)+gleam(a,2.45,.24)+gleam(a,.23,.19),
+      sliver:gleam(a,-2.74,.31)+gleam(a,-.2,.43)+gleam(a,1.84,.33)
+    });
+  }
+  for(let j=0;j<N;j++){
+    const y=(j+.5)/N-art.centerY;
+    for(let i=0;i<N;i++){
+      const x=(i+.5)/N-.5;
+      const angle=(atan2(y,x)+PI)*rayIndex;
+      const sector=angle|0,index=sector&(rays-1);
+      const edge=silhouette[index]+(silhouette[(sector+1)&(rays-1)]-silhouette[index])*(angle-sector);
+      const len=sqrt(x*x+y*y), r=len/edge, d=1-r;
+      if(d<-.003)continue;
+      const q=arc[index], r2=r*r,r4=r2*r2,r8=r4*r4;
+      const k=j*N+i,p=k*4;
+      // The grid expands at the optical axis, folds back near the curved rim
+      // and picks up a small offset from the uneven thickness of the glass.
+      const refract=.61+.33*r2+.93*r8+.17*r4*q.flank;
+      const X=(x*(refract+.19*y)+.15*y+.085*r2+.021)*s;
+      const Y=(y*(refract-.24*x)+.28*x*x-.068*x+.017-.115*r4)*s;
+      const scale=max(.24,1+Y/depth);
+      const ux=X/(spacing*scale)+.5,uy=Y/(spacing*.695*scale)+.37;
+      const blur=.55+.87*r2+4.51*r8;
+      const dx=distanceToLine(ux)*spacing*scale;
+      const dy=distanceToLine(uy)*spacing*.695*scale*scale;
+      const grid=max(peak(dx/blur),peak(dy/blur))*(1-smooth((r-.83)*7));
+      let shade=grid*(25+14*r2)+r2*(9+22*q.flank+10*q.foot)+8*r4;
+      let white=6*peak((y+.21)/.22)+5*peak((x+.12)/.22);
+      let spectral=0, warm=0, cool=0;
+      if(r>.32){
+        const band=q.band, t=d/q.width,edgeLight=q.reflection;
+        // Two reflected rims separated by a dark Fresnel band.
+        shade+=peak(d/.008)*113*q.rim+peak((d-.019)/.013)*(76+46*q.rim-44*edgeLight);
+        shade+=peak((t-.051)/.034)*(34+49*q.shadow)+peak((t-.106)/.02)*22*q.flank;
+        white+=peak((d-.0065)/.0036)*(134+50*q.rim);
+        white+=peak((d-.033)/.008)*(61+121*edgeLight);
+        white+=peak((t-.068)/.026)*(48+73*q.sliver);
+        // The inner caustic drifts away from the silhouette at the base.
+        shade+=peak((d-band+.009)/.021)*(26+86*q.shadow+11*q.foot);
+        shade+=peak((d-band+.004)/.005)*(24+47*q.rim);
+        white+=peak((d-band-.012)/.012)*(60+42*edgeLight);
+        white+=peak((d-band-.034)/.05)*(11+43*q.sliver);
+        spectral=(.37+.7*q.rim)*peak((d-band-.002)/.017)
+                 +.51*peak((d-.026)/.014)+.24*peak((d-band+.006)/.069);
+        cool=14*peak((d-band+.025)/.028)+32*peak((t-.053)/.023);
+        warm=16*q.foot*peak((d-band-.048)/.029);
+        // Softbox strips reflected in the outer surface.
+        white+=q.glint*(76*peak((d-.092)/.035)+40*peak((d-.145)/.065));
+        white+=q.reflection*34*peak((d-.235)/.129);
+        white+=q.sliver*56*peak((d-.021)/.009);
+        shade+=q.foot*(32*peak((d-.265)/.111)+38*peak((d-.198)/.071));
+        white+=q.foot*41*peak((d-.218)/.034);
+        const fold=.047+.23*band+.026*q.shadow;
+        const accent=.3+q.foot+.42*q.flank;
+        shade+=accent*61*peak((d-fold)/.012);
+        white+=accent*112*peak((d-fold-.012)/.005);
+        white+=accent*86*peak((d-.016)/.0028);
+        shade+=q.foot*29*peak((d-band*1.53)/.009);
+        white+=q.foot*46*peak((d-band*1.53-.011)/.014);
+      }
+      const base=244+white;
+      raw[p]=base-1.035*shade-5*r2-q.red*spectral-.85*cool+warm;
+      raw[p+1]=base+4-.99*shade-2*r2-q.lime*spectral-.65*cool+.5*warm;
+      raw[p+2]=base+7-.95*shade+1*r2-q.blue*spectral-.17*cool-warm*.27;
+      raw[p+3]=255*clamp((edge-len)*N+.5);
+      tint[k]=(.24+1.04*r2+.43*peak((d-.19)/.13))*clamp(1.43-white/44)*(.84+.28*q.foot);
+    }
+  }
+  return {N,frame,raw,tint,ctx};
+}
+function tintLens(sample) {
+  if(!lens)return;
+  const {N,frame,raw,tint,ctx}=lens, target=frame.data;
+  const [red,green,blue]=rgb(sample.tint).map(v=>(255-v)*sample.strength);
+  for(let i=0,p=0;i<tint.length;i++,p+=4){
+    const t=tint[i];
+    target[p]=raw[p]-red*t;target[p+1]=raw[p+1]-green*t;
+    target[p+2]=raw[p+2]-blue*t;target[p+3]=raw[p+3];
+  }
+  ctx.putImageData(frame,0,0);
+  reflections(ctx,N);
+}
+
+function reflections(ctx,N) {
+  ctx.save();ctx.scale(N,N);
+  ctx.beginPath();ctx.moveTo(.5+art.crown[0],art.crown[1]);
+  for (const [a,b,c,d,e,f] of art.contour)ctx.bezierCurveTo(.5+a,b,.5+c,d,.5+e,f);
+  ctx.closePath();ctx.clip();
+  function glint(coords,opacity) {
+    ctx.beginPath();ctx.moveTo(coords[0],coords[1]);
+    for(let i=2;i<coords.length;i+=6) ctx.bezierCurveTo(...coords.slice(i,i+6));
+    ctx.closePath();ctx.fillStyle=alpha(colors.frost,opacity);ctx.fill();
+  }
+  for(const [points,opacity] of art.glints)glint(points,opacity);
+  ctx.restore();
+}
+function resizeScene() {
+  const scene=exhibit.getBoundingClientRect(), box=glass.getBoundingClientRect();
+  const width=scene.width,height=scene.height,size=box.width;
+  const mobile=matchMedia('(max-width:860px)').matches;
+  const ratio=min(2,max(1.75,devicePixelRatio||1),sqrt(9500000/(width*height)));
+  const cy=box.top-scene.top+size/2,cx=box.left-scene.left+size/2;
+  if(geometry&&[width,height,size,cy,cx,ratio].every((v,i)=>v===geometry.key[i]))return;
+  geometry={width,height,cx,cy,size,ratio,mobile,depth:height*1.03,
+    spacing:mobile?size*.198:min(width*.074,height*.128),key:[width,height,size,cy,cx,ratio]};
+  drawField(geometry);lens=makeLens(geometry);tintLens(samples[active]);
+}
+
+/* Rendering the sample picker and the exhibit from the same data keeps the
+   numbers, the chart and the specimen in sync, including after a reset. */
+const picker=byId('picker'), compare=byId('compare');
+const choices=samples.map((sample,index)=>{
+  const row=document.createElement('button');
+  row.type='button';row.className='row choice';
+  row.innerHTML='<span class="source"><span class="swatch"></span><span></span></span>'+
+    '<span></span><span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path data-icon="current"/></svg>';
+  row.style.setProperty('--tint',sample.tint);
+  row.firstChild.lastChild.textContent=sample.name;
+  row.children[1].textContent=sample.ph.toFixed(1);
+  row.children[2].textContent=currentCloud(sample);
+  row.setAttribute('aria-label',sample.name+', '+copy.tablePH+' '+sample.ph.toFixed(1)+', '+copy.cloud+' '+currentCloud(sample)+' '+copy.unit);
+  row.addEventListener('click',()=>{picker.close();showSample(index)});
+  byId('samples').append(row);
+  return row;
+});
+for(const path of document.querySelectorAll('[data-icon]')) path.setAttribute('d',art.icons[path.dataset.icon]);
+
+function plot(sample) {
+  const values=sample.series, low=min(...values),range=max(.1,max(...values)-low);
+  const pts=values.map((v,i)=>[208*i/(values.length-1),41-(v-low)/range*34]);
+  let path='M'+pts[0].join(' ');
+  for(let i=1;i<pts.length;i++){
+    const [x,y]=pts[i],[px,py]=pts[i-1],delta=(x-px)/3;
+    const previous=pts[max(0,i-2)][1],next=pts[min(i+1,pts.length-1)][1];
+    path+=' C'+[px+delta,py+(y-previous)/6,x-delta,y-(next-py)/6,x,y].join(' ');
+  }
+  byId('curve').setAttribute('d',path);
+  byId('area').setAttribute('d',path+' L208 48 L0 48 Z');
+  byId('end').setAttribute('cy',pts.at(-1)[1]);
+  byId('plot').style.setProperty('--line',sample.line);
+  byId('plot').setAttribute('aria-label',copy.trace+', '+sample.name+', '+values.join(', ')+' '+copy.unit);
+}
+function reference(id,value) {
+  const target=byId(id);target.replaceChildren();
+  if(!active)return;
+  const number=document.createElement('b');
+  number.textContent=value;
+  target.append(samples[0].name,number);
+}
+function showSample(index,initial=false,reset=false) {
+  active=(index+samples.length)%samples.length;
+  const sample=samples[active],ph=sample.ph.toFixed(1),cloud=currentCloud(sample);
+  const digits=n=>String(n).padStart(2,'0');
+  byId('counter').textContent=copy.sample+' '+digits(active+1)+' / '+digits(samples.length);
+  byId('name').textContent=sample.name;
+  byId('ph').textContent=ph;
+  byId('cloud').textContent=cloud;
+  reference('ph-ref',samples[0].ph.toFixed(1));
+  reference('cloud-ref',currentCloud(samples[0])+' '+copy.unit);
+  glass.setAttribute('aria-label',sample.name+'. '+copy.specimen);
+  plot(sample);
+  choices.forEach((button,i)=>button.setAttribute('aria-pressed',i===active));
+  tintLens(sample);
+  if(!initial){
+    byId('announcement').textContent=(reset?copy.restored+' ':'')+sample.name+'. '+
+      copy.tablePH+' '+ph+'. '+copy.cloud+' '+cloud+' '+copy.unit+'.';
+    if(!reduce.matches){
+      for(const el of [byId('name'),byId('ph'),byId('cloud'),byId('plot')]){
+        el.animate([{opacity:.38,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
+      }
+      glass.animate([{filter:'brightness(1.055)'},{filter:'brightness(1)'}],{duration:460,easing:'ease-out'});
+      if(reset) byId('reset').querySelector('svg').animate([{transform:'rotate(0)'},{transform:'rotate(-360deg)'}],{duration:450,easing:'ease-out'});
+    }
+  }
+}
+compare.addEventListener('click',()=>{
+  picker.showModal();choices[active].focus({preventScroll:true});
+});
+picker.addEventListener('close',()=>compare.focus({preventScroll:true}));
+picker.addEventListener('click',e=>{
+  if(e.target!==picker)return;
+  const b=picker.getBoundingClientRect();
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom) picker.close();
+});
+picker.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  e.preventDefault();
+  const i=choices.indexOf(document.activeElement);
+  choices[(i+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length].focus();
+});
+byId('close').addEventListener('click',()=>picker.close());
+byId('next').addEventListener('click',()=>showSample(active+1));
+byId('previous').addEventListener('click',()=>showSample(active-1));
+byId('reset').addEventListener('click',()=>showSample(0,false,true));
+showSample(0,true);
+resizeScene();
+let sized;
+const redraw=()=>{cancelAnimationFrame(sized);sized=requestAnimationFrame(resizeScene)};
+const observer=new ResizeObserver(redraw);
+observer.observe(exhibit);observer.observe(glass);
+window.addEventListener('resize',redraw);
+</script>
+</body>
+</html>

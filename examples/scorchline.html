@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Scorchline</title>
+<style>
+:root{--ink:#15120b;--paper:#fbefd2;--ground:#e6c254;--display:Impact,Haettenschweiler,'Arial Narrow',sans-serif;--mono:ui-monospace,monospace;color:var(--ink);background:var(--ground);font:16px/1.45 Arial,sans-serif;transition:background .3s}
+*{box-sizing:border-box}body{margin:0}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid currentColor;outline-offset:4px}button:disabled{opacity:.45;cursor:default}h1,h2,p{margin:0}
+.shell{max-width:1660px;margin:auto;padding:0 clamp(20px,4.45vw,76px) 28px}
+header{min-height:86px;border-bottom:1px solid #15120b66;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.brand{font:clamp(24px,3.3vw,47px)/1 var(--display);letter-spacing:-.035em;color:inherit;text-decoration:none;text-transform:uppercase;width:max-content;display:inline-flex;min-height:44px;align-items:center}
+nav{display:flex;gap:clamp(14px,3vw,49px)}.link{padding:0 2px;border:0;background:none;min-height:44px;font-weight:700;font-size:13px}.link:hover{text-decoration:underline;text-underline-offset:4px}
+.black{border:0;border-radius:100px;background:var(--ink);color:var(--paper);min-height:48px;padding:0 21px;font-weight:800}.black:hover{background:#362613}.black:focus-visible{outline-color:var(--ink)}#cart{justify-self:end;white-space:nowrap}
+.kicker,.micro{font:700 11px/1.35 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.meta{display:flex;justify-content:space-between;gap:14px;padding-top:20px}
+.stage{height:clamp(390px,58vh,575px);position:relative;isolation:isolate;display:grid;place-items:center}
+h1{position:absolute;inset:7% 0 auto;text-align:center;white-space:nowrap;font:clamp(100px,18.6vw,302px)/.93 var(--display);letter-spacing:-.044em;text-transform:uppercase;transform:scaleX(.87);transform-origin:center;z-index:1}
+.product{position:absolute;z-index:3;width:min(76%,1000px);left:50%;top:56%;transform:translate(-50%,-50%) rotate(-8deg);margin:0}
+.product svg{display:block;width:100%;overflow:visible}.skin{transition:stop-color .3s}
+.label{position:absolute;left:12.9%;top:24.7%;width:41.3%;height:52.8%;padding:1.5% 2.1%;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#0008 0%,transparent 15%,#fff4 28%,transparent 61%,#14080088 100%),var(--label);border-radius:4% 2% 2% 4% / 45% 48% 48% 45%;overflow:hidden;box-shadow:inset 1px 0 #fff7,inset -2px 0 #35200488;color:#1c140a;container-type:inline-size;transition:background-color .3s}
+.label-brand{font:13cqw/.95 var(--display);text-transform:uppercase;letter-spacing:-.015em}.label-name{margin-top:4%;border-top:1px solid;padding-top:4%;font:7.8cqw/.95 var(--display);text-transform:uppercase}.label-meta{font:700 3.35cqw/1.2 var(--mono);letter-spacing:.11em;margin-top:4%;text-transform:uppercase}
+.pepper{position:absolute;z-index:2;width:clamp(100px,16.5vw,235px);bottom:1%;left:9%;transform:rotate(4deg);filter:drop-shadow(8px 12px 5px #46200860)}
+.badge{position:absolute;z-index:4;right:5.6%;top:49%;width:clamp(82px,10vw,141px);aspect-ratio:1;background:var(--ink);color:var(--paper);display:grid;place-content:center;text-align:center;transform:rotate(11deg);clip-path:polygon(50% 0%,57% 10%,67% 3%,71% 15%,83% 11%,84% 24%,96% 25%,93% 38%,100% 44%,94% 52%,100% 62%,89% 67%,91% 80%,78% 80%,75% 93%,64% 89%,57% 100%,49% 91%,39% 99%,34% 88%,22% 91%,19% 79%,7% 78%,11% 66%,0% 59%,7% 50%,0% 41%,10% 35%,7% 23%,20% 22%,21% 10%,33% 14%,39% 3%,45% 11%);font:clamp(11px,1.45vw,21px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.badge b{display:block;font-size:1.55em;font-weight:400}
+.details{border-top:1px solid #15120b66;padding-top:22px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:22px}
+.note p{max-width:36ch;margin-top:5px;font-weight:600;font-size:15px}.order{justify-self:end;display:flex;gap:19px;align-items:center;white-space:nowrap;min-height:54px}.order span+span{border-left:1px solid #fbefd280;padding-left:16px}
+.heat legend{margin:auto;padding:0 0 5px}.heat{margin:0;padding:0;border:0;min-width:0}.choices{display:flex;border:1px solid #15120b88;border-radius:100px;padding:3px;gap:2px}.choice{border:0;border-radius:100px;background:transparent;min-height:44px;min-width:55px;padding:0 12px;font-weight:800;font-size:13px}.choice[aria-pressed=true]{background:var(--ink);color:var(--paper)}.choice:focus-visible{outline-color:var(--ink)}
+dialog{color:var(--ink);background:var(--paper);border:1px solid var(--ink);width:min(510px,calc(100% - 28px));padding:clamp(18px,5vw,34px);max-height:calc(100% - 28px);box-shadow:8px 8px var(--ink)}
+dialog::backdrop{background:#15120b99}.dialog-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:14px}h2{font:clamp(35px,7vw,54px)/1 var(--display);text-transform:uppercase}.outline{border:1px solid currentColor;background:transparent;border-radius:100px;min-height:44px;padding:0 14px;font-weight:700}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.line{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #15120b55}.line strong,.line small{display:block}.counter{display:flex;align-items:center;gap:6px}.counter button{width:44px;padding:0;font-size:20px}.total{margin-top:15px;font-weight:800}.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid #15120b80}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:800px){.details{grid-template-columns:1fr auto}.order{grid-column:2}.heat{grid-column:2;grid-row:1}.stage{height:clamp(315px,49vh,460px)}h1{top:13%}}
+@media(max-width:600px){.shell{padding:0 17px 20px}header{min-height:66px;gap:8px}.brand{font-size:clamp(24px,7vw,34px)}nav{gap:10px}.link{font-size:12px}.black#cart{padding:0 10px;min-height:44px;font-size:12px}.meta{padding-top:12px}.micro,.kicker{font-size:9px}.stage{height:clamp(326px,45svh,395px)}h1{top:8%;font-size:clamp(89px,26vw,154px);white-space:normal;line-height:.83;letter-spacing:-.035em;transform:scaleX(.92)}h1 span{display:block}.product{width:94%;top:58%;left:49%;transform:translate(-50%,-50%) rotate(-25deg)}.badge{right:1%;top:67%}.pepper{bottom:5%;left:7%;width:112px}.details{padding-top:12px;display:flex;flex-direction:column;align-items:stretch;gap:13px}.heat{order:-1}.heat legend{margin:0 auto}.choices{width:max-content;margin:auto}.choice{padding:0 16px}.note p{font-size:14px;max-width:none}.order{width:100%;justify-content:space-between;min-height:49px}}
+@media(max-width:345px){.shell{padding-inline:13px}nav{gap:6px}.brand{font-size:23px}.stage{height:326px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><a class="brand" href="#" data-brand></a><nav aria-label="Shop navigation"><button class="link" id="sauces">Sauces</button><button class="link" id="batch">About</button></nav><button id="cart" class="black"></button></header>
+<main>
+<div class="meta kicker"><span id="edition"></span><span id="volume"></span></div>
+<section class="stage" aria-label="Featured pepper sauce">
+<h1 id="flavor" aria-live="polite"></h1>
+<svg class="pepper" viewBox="0 0 260 142" aria-hidden="true">
+<defs><linearGradient id="pepper-red" x2=".3" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#d96b31"/><stop offset=".27" stop-color="#aa3420"/><stop offset=".65" stop-color="#671612"/><stop offset="1" stop-color="#350f0a"/></linearGradient><linearGradient id="stem"><stop stop-color="#2a2912"/><stop offset=".6" stop-color="#858048"/><stop offset="1" stop-color="#3e3716"/></linearGradient></defs>
+<path d="M201 40c12-14 25-28 53-19l-3 8c-20-8-34 5-42 19Z" fill="url(#stem)"/>
+<path d="M218 49c-4-19-25-22-41-14-19 1-24 13-42 13-19 8-46 11-68 24C42 84 30 109 5 119c26 9 49 1 73-5 29-5 36-9 59-13 24-9 42-6 62-23 15-9 22-17 19-29Z" fill="url(#pepper-red)" stroke="#47140d" stroke-width="2"/>
+<g fill="none" stroke-linecap="round"><path d="M13 120c32 0 61-33 91-36 39-6 70-33 103-35M45 113c35-16 59-19 91-27 22-4 54-18 75-27M68 76c25-7 54-10 77-22l28-8" stroke="#f48547" stroke-opacity=".55" stroke-width="2"/><path d="M40 120c25-12 60-14 77-24 29 0 63-16 86-28M91 78c27 0 61-17 79-24m7 24 14-20m-54 25 13-18m-80 43 16-10" stroke="#3d100b" stroke-opacity=".85" stroke-width="2.5"/></g>
+</svg>
+<figure class="product" role="img" id="product">
+<svg viewBox="0 0 900 300" aria-hidden="true">
+<defs>
+<linearGradient id="sauce" x1="0" x2="0" y2="1"><stop class="skin" id="sauce-dark" stop-color="#562608"/><stop class="skin" id="sauce-light" offset=".20" stop-color="#e6973a"/><stop class="skin" id="sauce-mid" offset=".43" stop-color="#bd5611"/><stop class="skin" id="sauce-base" offset=".72" stop-color="#81320b"/><stop offset="1" stop-color="#351806"/></linearGradient>
+<linearGradient id="glass" x1="0" x2="0" y2="1"><stop stop-color="#fff4c6" stop-opacity=".88"/><stop offset=".11" stop-color="#fff4c6" stop-opacity=".14"/><stop offset=".74" stop-color="#502504" stop-opacity=".05"/><stop offset=".9" stop-color="#200b02" stop-opacity=".54"/><stop offset="1" stop-color="#f7c575" stop-opacity=".6"/></linearGradient>
+<linearGradient id="cap" x1="0" x2="0" y2="1"><stop stop-color="#68140e"/><stop offset=".2" stop-color="#f65f39"/><stop offset=".43" stop-color="#b5291c"/><stop offset=".85" stop-color="#781611"/><stop offset="1" stop-color="#420c08"/></linearGradient>
+<linearGradient id="glint"><stop stop-color="#fff2b9" stop-opacity="0"/><stop offset=".3" stop-color="#fff2b9" stop-opacity=".78"/><stop offset=".8" stop-color="#fff2b9" stop-opacity=".41"/><stop offset="1" stop-color="#fff2b9" stop-opacity="0"/></linearGradient>
+<pattern id="ribs" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1h5" stroke="#410a06" stroke-opacity=".55"/><path d="M0 2h5" stroke="#ffac77" stroke-opacity=".34"/></pattern>
+<pattern id="flecks" width="103" height="51" patternUnits="userSpaceOnUse"><path d="m6 20 4 -1m8 24 1 -1m41 -21 4 1m2 -16 2 1m26 29 3 2m-62 -24 3 -1m6 32 2 1m34 2 2 -1m-30 -17 1 -1" stroke="#4d210b" stroke-width="1.7" stroke-linecap="round" opacity=".66"/><path d="m2 12 2 -1m31 25 2 -1m32 9 2 1m19 -31 3 -1m-49 9 2 -1" stroke="#ffee9c" stroke-width="1.5" opacity=".66"/></pattern>
+<path id="bottle-shape" d="M52 76C35 76 27 89 25 112L23 182c0 29 9 46 30 48h484c42-1 69-12 102-30l59-33c19-9 31-10 56-10h39v-38h-43c-23 0-38-2-54-9l-59-23c-39-14-59-12-99-12Z"/>
+<filter id="blur"><feGaussianBlur stdDeviation="13"/></filter>
+</defs>
+<ellipse cx="450" cy="230" rx="397" ry="27" fill="#321900" opacity=".4" filter="url(#blur)"/>
+<ellipse cx="326" cy="225" rx="279" ry="10" fill="#321600" opacity=".6" filter="url(#blur)"/>
+<use href="#bottle-shape" fill="url(#sauce)" stroke="#48250e" stroke-width="3"/>
+<use href="#bottle-shape" fill="url(#flecks)" opacity=".7"/>
+<use href="#bottle-shape" fill="url(#glass)" stroke="#ffde9c" stroke-opacity=".46" stroke-width="2"/>
+<path d="M44 98c-11 27-11 94-2 114m9-115 2 112" stroke="#ffdd96" stroke-opacity=".6" stroke-width="4" fill="none"/>
+<path d="M41 95c150-9 362-7 502-6 49 1 78 4 109 18l74 23M51 218h478c54-1 89-16 122-34" stroke="url(#glint)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M522 110c46-2 79 0 114 14m-115 79c40 1 74-8 104-22" stroke="#ffcc75" stroke-opacity=".49" stroke-width="3" fill="none"/>
+<rect x="747" y="111" width="115" height="55" rx="9" fill="url(#cap)" stroke="#591710" stroke-width="2"/>
+<rect x="763" y="112" width="95" height="53" rx="7" fill="url(#ribs)"/>
+<path d="M751 116v45m10-47v50m95-46v41" fill="none" stroke="#ff8760" stroke-opacity=".64" stroke-width="2"/>
+</svg>
+<div class="label" aria-hidden="true"><span class="label-brand" data-brand></span><span id="label-name" class="label-name"></span><span id="label-meta" class="label-meta"></span></div>
+</figure>
+<div class="badge" aria-hidden="true"><span>Heat</span><b id="badge"></b></div>
+</section>
+<div class="details">
+<div class="note"><div class="micro">Tasting notes</div><p id="notes"></p></div>
+<fieldset class="heat"><legend class="micro">Pick your heat</legend><div class="choices" id="choices"></div></fieldset>
+<button class="black order" id="order"><span>Add to cart&nbsp; ↗</span><span id="price"></span></button>
+</div>
+</main>
+</div>
+<dialog id="panel" aria-labelledby="panel-title"><div class="dialog-head"><h2 id="panel-title" tabindex="-1"></h2><button class="outline" id="close">Close</button></div><div id="panel-content"></div></dialog>
+<div class="sr" id="notice" role="status"></div>
+<script>
+const SCORCHLINE = {
+  brand: 'Scorchline', ink: '#15120b', paper: '#fbefd2',
+  edition: 'Small-batch pepper sauce', volume: '5 fl oz / 148 mL',
+  currency: 'USD', storageKey: 'scorchline-cart-v1', initial: 'ember', maxQuantity: 99,
+  about: 'Scorchline makes pepper sauces for the food you already cook. Start with one spoonful on eggs, grilled chicken or a bowl of beans, then build from there.',
+  items: [
+    {id:'citrus', name:'Citrus Spark', heat:'Mild', scale:1, price:12, ground:'#dbc963', label:'#f3dc87', sauce:['#5b3e09','#f7b74d','#c67925','#8a480e'], pepper:'Banana pepper & lime', notes:'Tangy banana peppers, charred lime and a little mustard seed. Spoon it over fish tacos.'},
+    {id:'ember', name:'Ember Gold', heat:'Medium', scale:3, price:14, ground:'#e6c254', label:'#efd171', sauce:['#562608','#e6973a','#bd5611','#81320b'], pepper:'Smoked habanero', notes:'Smoked habanero, roasted carrot and cider vinegar. A slow burn for fried eggs and crispy potatoes.'},
+    {id:'fume', name:'Red Fume', heat:'Hot', scale:5, price:16, ground:'#e89376', label:'#ecaf92', sauce:['#44120c','#ee742e','#a52b15','#661a10'], pepper:'Red ghost pepper', notes:'Red ghost pepper, black garlic and tart cherry. Add a few drops to beans or a grilled cheese.'}
+  ],
+  copy: {
+    cart:'Your cart', empty:'Your cart is empty.', checkout:'Demo checkout', simulated:'Example prices in USD. This local demo places a simulated order. No payment or shipping details are collected.',
+    complete:'Demo order placed', confirmation:'Your simulated order is complete.', back:'Back to shop'
+  }
+};
+const $ = id => document.getElementById(id);
+const items = SCORCHLINE.items;
+const quantity = new Map();
+const root = document.documentElement;
+const panel = $('panel');
+let current = items.find(item => item.id === SCORCHLINE.initial);
+let view, opener;
+const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:SCORCHLINE.currency,maximumFractionDigits:2,minimumFractionDigits:2});
+const money = amount => dollars.format(amount);
+function make(tag, value, className) {
+  const el = document.createElement(tag);
+  if (value) el.textContent = value;
+  if (className) el.className = className;
+  return el;
+}
+function button(label, callback, style = 'outline') {
+  const el = make('button', label, style);
+  el.type = 'button';
+  el.addEventListener('click',callback);
+  return el;
+}
+function save() {
+  try { localStorage.setItem(SCORCHLINE.storageKey,JSON.stringify(Object.fromEntries(quantity))); } catch {}
+}
+try {
+  const stored = JSON.parse(localStorage.getItem(SCORCHLINE.storageKey)) || {};
+  for (const {id} of items) {
+    const count = stored[id];
+    if (Number.isInteger(count) && count > 0 && count <= SCORCHLINE.maxQuantity) quantity.set(id,count);
+  }
+} catch {}
+const count = () => [...quantity.values()].reduce((sum,n) => sum+n,0);
+const total = () => items.reduce((sum,item) => sum + item.price * (quantity.get(item.id) || 0),0);
+function updateCart() { $('cart').textContent = `Cart (${count()})`; }
+function choose(item) {
+  current = item;
+  root.style.setProperty('--ground',item.ground);
+  root.style.setProperty('--label',item.label);
+  ['dark','light','mid','base'].forEach((name,i) => $('sauce-'+name).style.stopColor = item.sauce[i]);
+  $('flavor').replaceChildren(...item.name.split(' ').flatMap((word,i) => i ? [document.createTextNode(' '),make('span',word)] : [make('span',word)]));
+  $('label-name').textContent = item.name;
+  $('label-meta').textContent = item.pepper;
+  $('notes').textContent = item.notes;
+  $('badge').textContent = item.scale + '/5';
+  $('price').textContent = money(item.price);
+  $('product').setAttribute('aria-label',`${SCORCHLINE.brand} ${item.name} bottle, ${item.pepper}`);
+  for (const choice of $('choices').children) choice.setAttribute('aria-pressed',String(choice.dataset.item === item.id));
+}
+function change(item,delta) {
+  const next = Math.max(0,Math.min(SCORCHLINE.maxQuantity,(quantity.get(item.id) || 0)+delta));
+  if (next) quantity.set(item.id,next);
+  else quantity.delete(item.id);
+  save();
+  updateCart();
+  $('notice').textContent = `${item.name} quantity ${next}.`;
+}
+function render(next) {
+  view = next;
+  const copy = SCORCHLINE.copy;
+  const title = $('panel-title');
+  const content = $('panel-content');
+  const actions = make('div',null,'actions');
+  content.replaceChildren();
+  if (view === 'about') {
+    title.textContent = 'About ' + SCORCHLINE.brand;
+    content.append(make('p',SCORCHLINE.about));
+  } else if (view === 'done') {
+    title.textContent = copy.complete;
+    content.append(make('p',copy.confirmation));
+  } else {
+    title.textContent = view === 'cart' ? copy.cart : copy.checkout;
+    if (!count()) content.append(make('p',copy.empty));
+    for (const item of items.filter(item => quantity.has(item.id))) {
+      const n = quantity.get(item.id);
+      const row = make('div',null,'line');
+      const info = make('div');
+      const name = make('strong');
+      const swatch = make('span',null,'swatch');
+      swatch.style.background = item.ground;
+      name.append(swatch,item.name);
+      info.append(name,make('small',`${item.heat} · ${money(item.price)} each`));
+      row.append(info);
+      if (view === 'cart') {
+        const counter = make('div',null,'counter');
+        for (const delta of [-1,1]) {
+          const control = button(delta < 0 ? '−' : '+',() => {
+            change(item,delta);
+            render('cart');
+            const target = content.querySelector('[data-counter="'+item.id+'-'+delta+'"]:not(:disabled)') ||
+              content.querySelector('[data-counter="'+item.id+'-'+(-delta)+'"]:not(:disabled)') ||
+              content.querySelector('[data-counter]:not(:disabled)') || title;
+            target.focus();
+          });
+          control.dataset.counter = item.id + '-' + delta;
+          control.setAttribute('aria-label',(delta < 0 ? 'Decrease ' : 'Increase ') + item.name + ' quantity');
+          control.disabled = delta > 0 && n === SCORCHLINE.maxQuantity;
+          if (delta > 0) counter.append(make('span',String(n)));
+          counter.append(control);
+        }
+        row.append(counter);
+      } else row.append(make('span',`× ${n}`));
+      content.append(row);
+    }
+    if (count()) content.append(make('p','Total · '+money(total()),'total'));
+    if (view === 'cart' && count()) actions.append(button(copy.checkout,() => openPanel('checkout'),'black'));
+    if (view === 'checkout') {
+      content.append(make('p',copy.simulated));
+      actions.append(button('Place demo order',() => {
+        quantity.clear();save();updateCart();openPanel('done');
+      },'black'),button('Back to cart',() => openPanel('cart')));
+    }
+  }
+  if (view !== 'checkout') actions.append(button(copy.back,() => panel.close()));
+  content.append(actions);
+}
+function openPanel(next) {
+  if (!panel.open) opener = document.activeElement;
+  render(next);
+  if (!panel.open) panel.showModal();
+  $('panel-title').focus();
+}
+root.style.setProperty('--ink',SCORCHLINE.ink);
+root.style.setProperty('--paper',SCORCHLINE.paper);
+document.title = SCORCHLINE.brand + ' | Small-batch pepper sauce';
+for (const brand of document.querySelectorAll('[data-brand]')) brand.textContent = SCORCHLINE.brand;
+$('edition').textContent = SCORCHLINE.edition;
+$('volume').textContent = SCORCHLINE.volume;
+for (const item of items) {
+  const choice = button(item.heat,() => choose(item),'choice');
+  choice.dataset.item = item.id;
+  $('choices').append(choice);
+}
+$('sauces').addEventListener('click',() => $('choices').querySelector('[aria-pressed=true]').focus());
+$('batch').addEventListener('click',() => openPanel('about'));
+$('cart').addEventListener('click',() => openPanel('cart'));
+$('order').addEventListener('click',() => { change(current,1);openPanel('cart'); });
+$('close').addEventListener('click',() => panel.close());
+panel.addEventListener('close',() => opener?.focus());
+choose(current);
+updateCart();
+</script>
+</body>
+</html>

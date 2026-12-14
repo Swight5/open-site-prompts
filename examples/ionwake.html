@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000002">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; worker-src blob:">
+<link rel="icon" href="data:,">
+<title>Ionwake</title>
+<script>
+/* Edit the collection here. The artwork is drawn entirely from these seeds. */
+const IONWAKE = {
+  brand: 'Ionwake',
+  colors: {
+    black: '#000002', white: '#f5f8fa', text: '#c4cdd4', quiet: '#89959f',
+    line: '#2e414b', panel: '#090f15', cyan: '#78e9f4',
+    sea: '#0f4eaa', blue: '#3b8cd2', ice: '#78dae6',
+    light: ['#000002','#020c27','#041f55','#073e96','#1069cc','#2e9bee','#6adbeF','#b4f7fc','#f4ffff'],
+    glass: ['#030914','#061935','#174986','#479de0','#82e9ff','#e4ffff']
+  },
+  type: {
+    sans: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+    numbers: '"SFMono-Regular", Consolas, "Liberation Mono", monospace'
+  },
+  ui: {
+    studies:'Studies', about:'About', view:'View study', back:'Back to studies',
+    pause:'Pause animation', play:'Play animation', close:'Close', save:'Save still',
+    angle:'Orbit tilt', beads:'Glass beads', paths:'Orbits', index:'Select a study',
+    introduction:'About Ionwake',
+    aboutText:[
+      'Ionwake is a collection of three moving images made from lines of light and orbits of glass.',
+      'Each study begins with a seed. It sets the course of thousands of fine curves, from the tight turns at the eye to the loose threads at the rim. Where the curves cross, the blue deepens into white.',
+      'The images are drawn here in your browser. Pause the motion to hold a frame, or open a study to save it as a PNG.'
+    ]
+  },
+  // Orbit entries specify the two radii, angle offset, bead count, size and phase.
+  art:{ resolution:432, fieldRadius:1.42, starCount:10500, orbitPeriod:158, turnPeriod:465, exportWidth:2800 },
+  studies:[
+    {
+      name:'Orbital Bloom', seed:71632,
+      caption:'A current of blue light folds in on itself. Glass beads catch the glow as they drift through its wake.',
+      note:'The same curve repeats with a slight change of course. Its outer turns fan into a bright, loose edge. Near the eye, the lines pull so close that they read as a single thread.',
+      alt:'A turbulent sphere of sapphire filaments with a luminous curling eye. Thin rings of glass beads rise from left to right.',
+      tilt:-19, pitch:2.67, shear:1, eye:[-.065,-.104], spin:1, tint:[1,1,1],
+      orbits:[[1.78,.45,0,47,1,.04],[1.58,.30,4,27,.56,.12],[1.91,.51,-1.3,16,.36,.33]]
+    },
+    {
+      name:'Tidal Shear', seed:38304,
+      caption:'Two tides slip past each other. A sparse chain of glass follows the seam between them.',
+      note:'Here the center of rotation sits high in the field. Longer curves wind around it in close pairs, then separate as the outer current changes direction. The orbit leans into that split.',
+      alt:'An off-center whirlpool of blue-green threads with a pair of descending orbits and widely spaced glass spheres.',
+      tilt:24, pitch:3.92, shear:.73, eye:[.145,-.205], spin:-1, tint:[.87,1.105,1], exposure:.74,
+      orbits:[[1.54,.51,0,21,1.26,.02],[1.36,.40,-5,14,.64,.31]]
+    },
+    {
+      name:'Phase Echo', seed:553065,
+      caption:'One spiral returns in a deeper blue. Four paths of glass slip in and out of alignment across its face.',
+      note:'A small delay separates each family of filaments from the next. Their edges leave ripples across the surface. The four rings follow the same rhythm, each turning at a slightly different speed.',
+      alt:'A dense electric blue vortex with four steeply tilted necklaces of small reflective beads.',
+      tilt:-33, pitch:2.13, shear:1.17, eye:[.04,.065], spin:1, tint:[1.09,.88,1.14],
+      orbits:[[1.64,.43,0,55,.86,.4],[1.46,.32,4,37,.68,.9],[1.82,.51,-2.5,32,.52,.1],[1.92,.53,-4.4,24,.35,.19]]
+    }
+  ]
+};
+for (const [name,value] of Object.entries({...IONWAKE.colors,...IONWAKE.type})) {
+  if (typeof value==='string') document.documentElement.style.setProperty('--'+name,value);
+}
+</script>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:dark;--edge:4.45vw;--top:4.9vh;--ease:cubic-bezier(.2,.65,.18,1)}
+body {margin:0;background:var(--black);color:var(--white);font:400 16px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+::selection {background:var(--cyan);color:var(--black)}
+[hidden] {display:none!important}
+button,a {color:inherit;font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button {border:0;background:none;padding:0}
+button,a {min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible {outline:2px solid var(--cyan);outline-offset:5px;border-radius:4px}
+svg {display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55;width:20px;height:20px}
+h1,h2,p,dl,dd {margin:0}
+#gallery {
+  --h:max(650px,100svh);
+  --r:min(calc(var(--h) * .263),17.9vw);
+  --axis:calc(var(--h) * .589);
+  position:relative;isolation:isolate;min-height:var(--h);overflow:clip
+}
+header {display:flex;align-items:center;justify-content:space-between;position:absolute;z-index:6;left:var(--edge);right:var(--edge);top:max(23px,calc(var(--top) - 8px))}
+.brand {font-size:clamp(20px,1.66vw,30px);font-weight:300;line-height:1;letter-spacing:.025em;text-transform:uppercase;transform:scaleX(1.1);transform-origin:left center;white-space:nowrap}
+.brand .cut {display:inline-block;clip-path:polygon(0% 0%,100% 0%,100% 100%,80% 100%,50% 30%,20% 100%,0 100%)}
+.nav {display:flex;align-items:center;gap:clamp(26px,2.85vw,62px);font-size:15px;letter-spacing:-.015em}
+.nav button {transition:color .2s,border-color .2s,background-color .2s}
+#studyMenu {gap:8px}
+#studyMenu svg {width:14px;height:14px;stroke-width:1.8;transition:transform .28s var(--ease)}
+#studyMenu[aria-expanded=true] svg {transform:rotate(180deg)}
+.round {border:1px solid color-mix(in srgb,var(--text) 36%,transparent);border-radius:50%;width:44px;height:44px}
+.round:focus-visible {border-radius:50%}
+#motion svg {width:19px;height:19px;stroke-width:2.1}
+#motion[data-paused=false] .play,#motion[data-paused=true] .pause {display:none}
+.play {fill:currentColor;stroke:none}
+#studyList {
+  position:absolute;right:0;top:calc(100% + 14px);width:min(285px,100%);
+  padding:9px;border:1px solid var(--line);border-radius:17px;
+  background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(20px);
+  box-shadow:0 18px 60px #0009
+}
+#studyList button {border-radius:10px;display:flex;width:100%;height:52px;font-size:16px;letter-spacing:-.025em;justify-content:flex-start;padding:0 17px;gap:18px;white-space:nowrap}
+#studyList [aria-current=true] {color:var(--cyan)}
+#studyList span {font:12px var(--numbers);color:var(--quiet)}
+#studyList button[aria-current=true] span {color:inherit}
+#studyList [aria-current=true]::after {content:'';margin-left:auto;width:6px;height:6px;border-radius:50%;background:currentColor}
+#studyList button:focus-visible {outline-offset:-2px}
+#art {
+  position:absolute;pointer-events:none;z-index:-1;width:calc(var(--r) * 4.4);height:calc(var(--r) * 3.24);
+  top:var(--axis);left:50%;transform:translate(-50%,-50%)
+}
+#title {
+  position:absolute;left:50%;top:calc(var(--axis) - var(--r) * 1.164);transform:translate(-50%,-100%);
+  font-weight:500;font-size:min(calc(var(--h) * .113),8.35vw);line-height:.835;letter-spacing:-.048em;
+  text-align:center;text-transform:uppercase;white-space:nowrap;padding-right:.07em
+}
+#title > span {display:block}
+#title .kern {margin-left:.048em}
+#picker {position:absolute;top:calc(var(--h) * .534);left:calc(var(--edge) - 10px);transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
+#picker button {gap:15px;justify-content:flex-start;text-align:left;padding:0 10px;font:400 13px/1 var(--numbers);color:var(--quiet);transition:color .28s;outline-offset:0}
+#picker button::after {content:"";height:1px;width:15px;background:var(--line);transition:width .45s var(--ease),background-color .25s}
+#picker [aria-pressed=true] {color:var(--cyan)}
+#picker [aria-pressed=true]::after {background:currentColor;width:44px}
+#picker .hint {position:absolute;left:calc(100% + 2px);white-space:nowrap;opacity:0;translate:-6px 0;transition:opacity .22s,translate .22s;color:var(--white);font:400 14px var(--sans);pointer-events:none}
+#captionBlock {position:absolute;right:var(--edge);bottom:calc(var(--h) * .074);width:clamp(235px,19.4vw,363px)}
+#caption,.copy {color:var(--text);font-size:clamp(16px,1.19vw,22px);letter-spacing:-.012em;line-height:1.43;text-wrap:pretty}
+.primary {color:var(--black);background:var(--cyan);font-weight:500;font-size:16px;letter-spacing:-.025em;min-height:52px;padding:0 23px 0 25px;gap:24px;border-radius:50px;transition:background-color .24s,transform .24s var(--ease);margin-top:25px}
+.primary:focus-visible {border-radius:50px}
+.primary svg {width:21px;height:21px;stroke-width:1.75;transition:transform .25s var(--ease)}
+.primary:active {transform:scale(.97)}
+#detail {position:absolute;left:62.5%;width:min(31vw,520px);top:51%;transform:translateY(-50%)}
+#gallery.detail {--axis:calc(var(--h) * .52);--r:min(calc(var(--h) * .307),15.8vw);--h:max(760px,100svh)}
+.detail #art {left:31%;width:min(calc(var(--r) * 4.4),62vw)}
+.detail #picker,.detail #captionBlock,.detail #title {display:none}
+#back {gap:9px;color:var(--text);font-size:15px;margin-bottom:clamp(14px,2.4vh,40px)}
+#back svg {width:19px}
+#detail h2 {font-weight:500;line-height:.97;font-size:clamp(48px,4.5vw,88px);letter-spacing:-.047em;margin-bottom:25px;text-wrap:balance}
+#details {max-width:39ch}
+dl {display:flex;gap:clamp(24px,3.3vw,70px);padding:22px 0 2px;border-top:1px solid var(--line);margin-top:28px}
+dt {color:var(--quiet);font-size:14px}
+dd {font:400 20px/1.7 var(--sans);font-variant-numeric:tabular-nums}
+#save {margin-top:30px}
+dialog {width:min(490px,calc(100% - 36px));border:1px solid var(--line);padding:42px 40px 40px;color:var(--white);background:var(--panel);border-radius:22px}
+dialog::backdrop {background:#000b;backdrop-filter:blur(12px)}
+dialog h2 {font-size:35px;line-height:1.1;letter-spacing:-.05em;font-weight:500;margin-bottom:27px}
+dialog .close {position:absolute;right:20px;top:20px}
+dialog p {color:var(--text);margin-top:15px;font-size:16px;line-height:1.5}
+@media (hover:hover) {
+  .nav button:hover,#back:hover,.close:hover,.nav [aria-expanded=true] {color:var(--cyan);border-color:var(--cyan)}
+  #studyList button:hover {background:var(--line)}
+  #picker button:hover {color:var(--white)}
+  #picker button:hover .hint,#picker button:focus-visible .hint {opacity:1;translate:0 0}
+  .primary:hover {background:var(--white)}
+  #view:hover svg {transform:translate(2px,-2px)}
+  #save:hover svg {transform:translateY(2px)}
+}
+@media (min-width:1171px) and (min-aspect-ratio:1.45) and (max-aspect-ratio:1.58) {
+  #gallery:not(.detail) {--r:15.95vw}
+}
+@media (min-width:761px) and (max-aspect-ratio:1.45) {
+  #gallery:not(.detail) {--axis:calc(var(--h) * .545);--r:min(calc(var(--h) * .24),20vw)}
+  #title {font-size:min(calc(var(--h) * .107),9.5vw)}
+  #captionBlock {bottom:calc(var(--h) * .048);width:26vw;min-width:215px}
+  #caption {font-size:16px}
+}
+@media (min-width:761px) and (max-aspect-ratio:1.1) {
+  #gallery:not(.detail) {--axis:calc(var(--h) * .49);--r:min(calc(var(--h) * .25),23.8vw)}
+  #captionBlock {width:min(335px,45vw);bottom:calc(var(--h) * .065)}
+  #picker {top:calc(var(--h) * .44)}
+}
+@media (min-width:761px) and (max-width:1170px) and (min-aspect-ratio:1.1) {
+  #gallery:not(.detail) {--axis:calc(var(--h) * .535);--r:min(calc(var(--h) * .228),19vw)}
+  #title {font-size:min(calc(var(--h) * .103),8.95vw)}
+  #captionBlock {bottom:calc(var(--h) * .04);width:clamp(208px,22.8vw,255px)}
+  #caption {font-size:15px}
+  .primary {min-height:48px;margin-top:18px}
+}
+@media (max-width:990px) {
+  #picker .hint {display:none}
+}
+@media (max-width:760px), (max-aspect-ratio:4/5), (max-width:925px) and (max-aspect-ratio:1.18) {
+  :root {--edge:6vw}
+  #gallery:not(.detail), #gallery.detail {
+    --h:max(680px,100svh);--r:min(32.7vw,calc(var(--h) * .181));--axis:auto;
+    padding:0 var(--edge) max(28px,env(safe-area-inset-bottom));display:flex;align-items:center;flex-direction:column
+  }
+  header {position:relative;top:auto;left:auto;right:auto;width:100%;margin-top:max(17px,env(safe-area-inset-top));margin-bottom:clamp(33px,5svh,72px)}
+  .nav {gap:clamp(15px,4.5vw,34px);font-size:14px}
+  .brand {font-size:clamp(17px,4.8vw,23px);letter-spacing:.015em}
+  #studyMenu {gap:4px}
+  #title {position:static;transform:none;font-size:min(17.3vw,calc(var(--h) * .092));line-height:.855}
+  #art,.detail #art {position:relative;transform:none;top:auto;left:auto;flex:none;width:min(100vw,calc(var(--r) * 4.4));height:calc(var(--r) * 3.24);margin:calc(var(--r) * -.31) 0 calc(var(--r) * -.40)}
+  #art {translate:0 0}
+  #gallery:not(.detail) #art {margin-top:calc(var(--r) * -.30 + max(0px,(100svh - 820px)*.085))}
+  #picker {position:static;transform:none;flex-direction:row;gap:18px}
+  #picker button {padding:0 3px;justify-content:center;flex-direction:column;gap:9px;font-size:13px}
+  #picker button::after {width:15px}
+  #picker [aria-pressed=true]::after {width:34px}
+  #picker .hint {display:none}
+  #captionBlock {position:static;text-align:center;width:min(100%,325px);margin-top:clamp(20px,3.2svh,42px);margin-bottom:auto}
+  #caption {font-size:16px;line-height:1.45;text-wrap:balance}
+  .primary {margin-top:23px;min-height:50px}
+  #gallery.detail {padding-bottom:48px}
+  .detail header {margin-bottom:16px}
+  #detail {position:static;width:min(100%,500px);transform:none}
+  #back {margin-bottom:12px}
+  #detail h2 {font-size:clamp(38px,10.4vw,62px);margin-bottom:20px}
+  #details {font-size:16px}
+  dl {justify-content:space-between;gap:12px}
+  dialog {padding:34px 24px 28px}
+  dialog h2 {font-size:28px}
+  dialog .close {top:17px;right:14px}
+}
+@media (max-width:359px) {
+  :root {--edge:5vw}
+  .nav {font-size:13px;gap:10px}
+  .brand {font-size:16px}
+  header {margin-bottom:30px}
+  #caption {font-size:15px}
+  .primary {margin-top:18px}
+  #aboutTitle {font-size:25px}
+}
+@media (max-width:760px) and (min-height:731px) and (max-height:810px), (min-width:761px) and (max-width:925px) and (max-aspect-ratio:1.18) and (max-height:895px) {
+  #gallery:not(.detail) {--r:min(32.7vw,calc(var(--h) * .164))}
+  header {margin-bottom:3svh}
+  #title {font-size:min(17.3vw,calc(var(--h) * .087))}
+  #captionBlock {margin-top:2.3svh}
+}
+@media (max-width:760px) and (max-height:730px) {
+  #gallery:not(.detail) {--h:max(548px,100svh);--r:min(32.7vw,calc(var(--h) * .156));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  header {margin-top:max(2.2svh,env(safe-area-inset-top));margin-bottom:3svh}
+  #title {font-size:min(17.3vw,calc(var(--h) * .086))}
+  #captionBlock {margin-top:1.9svh}
+  #caption {font-size:15px;line-height:1.42}
+  .primary {min-height:46px;margin-top:2svh}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<main id="gallery">
+  <header>
+    <div class="brand" id="brand"></div>
+    <nav class="nav">
+      <button type="button" id="studyMenu" aria-controls="studyList" aria-expanded="false"><span data-copy="studies"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+      <div id="studyList" hidden></div>
+      <button type="button" id="aboutButton" aria-haspopup="dialog" data-copy="about"></button>
+      <button type="button" class="round" id="motion" data-paused="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8.5 5.5v13M15.5 5.5v13"/><path class="play" d="M7 4.7q0-1.4 1.2-.7l12 7.2q1.2.8 0 1.6l-12 7.2Q7 20.7 7 19.3Z"/></svg>
+      </button>
+    </nav>
+  </header>
+  <h1 id="title" aria-live="polite" aria-atomic="true"></h1>
+  <canvas id="art" role="img"></canvas>
+  <div id="picker" role="group"></div>
+  <div id="captionBlock">
+    <p id="caption"></p>
+    <a id="view" class="primary" href="#study"><span data-copy="view"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </div>
+  <section id="detail" hidden aria-labelledby="studyName">
+    <button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span data-copy="back"></span></button>
+    <h2 id="studyName"></h2>
+    <p id="details" class="copy"></p>
+    <dl>
+      <div><dt data-copy="angle"></dt><dd id="angle"></dd></div>
+      <div><dt data-copy="paths"></dt><dd id="paths"></dd></div>
+      <div><dt data-copy="beads"></dt><dd id="beads"></dd></div>
+    </dl>
+    <button id="save" class="primary"><span data-copy="save"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+  </section>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <button class="round close" id="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  <h2 id="aboutTitle" data-copy="introduction"></h2>
+</dialog>
+<script id="field">
+'use strict';
+const TAU=Math.PI*2, {sin,cos,sqrt,exp,log,abs,floor,min,max,pow,round}=Math;
+const clamp=x=>min(1,max(0,x));
+const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+const fade=(s,a)=>s+round(clamp(a)*255).toString(16).padStart(2,'0');
+function random(seed) {
+  return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+}
+function surface(w,h=w) {
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  return c;
+}
+function radial(g,x,y,r,stops) {
+  const gradient=g.createRadialGradient(x,y,0,x,y,r);
+  for(const [pos,color] of stops) gradient.addColorStop(pos,color);
+  return gradient;
+}
+function disc(g,x,y,r,color) {
+  g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=color;g.fill();
+}
+
+/* A shared distortion field keeps neighboring threads together. Each octave
+   bends a smaller part of the curve. The outer rind is allowed to fray. */
+function makeFlow(rand,strength) {
+  const size=320, xMap=new Float32Array(size*size),yMap=new Float32Array(size*size);
+  for(let layer=0;layer<7;layer++){
+    const frequency=4.3*pow(1.98,layer),w=Math.ceil(frequency)+3,amp=.093*pow(.549,layer)*strength;
+    for (const map of [xMap,yMap]){
+      const grid=Float32Array.from({length:w*w},()=>rand()*2-1);
+      for(let j=0;j<size;j++){
+        const y=j*frequency/size,iy=floor(y),fy=y-iy,ty=fy*fy*(3-2*fy);
+        for(let i=0;i<size;i++){
+          const x=i*frequency/size,ix=floor(x),fx=x-ix,tx=fx*fx*(3-2*fx),k=iy*w+ix;
+          map[j*size+i]+=amp*((grid[k]+(grid[k+1]-grid[k])*tx)*(1-ty)+(grid[k+w]+(grid[k+w+1]-grid[k+w])*tx)*ty);
+        }
+      }
+    }
+  }
+  return {size,xMap,yMap};
+}
+// Build a soft exposure at several scales, keeping the original hairlines sharp.
+function diffusion(input,width,radius) {
+  const tmp=new Float32Array(input.length),out=new Float32Array(input.length);
+  const f=1/(2*radius+1);
+  function pass(src,dest) {
+    for(let y=0;y<width;y++){
+      const start=y*width;
+      let total=0;
+      for(let i=0;i<radius;i++) total+=src[start+i];
+      for(let x=0;x<width;x++){
+        if(x+radius<width) total+=src[start+x+radius];
+        if(x>radius) total-=src[start+x-radius-1];
+        dest[x*width+y]=total*f;
+      }
+    }
+  }
+  pass(input,tmp);pass(tmp,out);pass(out,tmp);pass(tmp,out);
+  return out;
+}
+function makeVortex(study,A,C) {
+  const freqTable=Float32Array.from({length:65536},(_,i)=>Math.sin(i*TAU/65536));
+  const sin=x=>freqTable[((x*10430.37835)|0)&65535];
+  const cos=x=>freqTable[(((x*10430.37835)|0)+16384)&65535];
+  const rand=random(study.seed),R=A.resolution,w=round(R*A.fieldRadius)*2,center=w/2;
+  const {size,xMap,yMap}=makeFlow(rand,study.shear);
+  const ink=new Float32Array(w*w),scale=(size-2)/2.88;
+  const [eyeX,eyeY]=study.eye;
+  // Bilinear subpixel splats create a density image without clipping bright knots.
+  function deposit(x,y,value) {
+    const i=floor(x),j=floor(y),dx=x-i,dy=y-j,k=j*w+i;
+    ink[k]+=value*(1-dx)*(1-dy);
+    ink[k+1]+=value*dx*(1-dy);
+    ink[k+w]+=value*(1-dx)*dy;
+    ink[k+w+1]+=value*dx*dy;
+  }
+  const families=68;
+  for(let arm=0;arm<families;arm++){
+    const rim=arm>=49;
+    const count=rim?58:78;
+    const base=TAU*(arm*.61803399+rand()*.053),bend=rand()*TAU,knot=rand()*TAU;
+    const winding=study.pitch*(.86+rand()*.28),offset=(rand()-.5)*.21,bulge=.018+rand()*.060;
+    const energy=(.26+pow(rand(),2)*1.24)*(rim?.72:1);
+    const startR=.061+.047*rand(),endR=.927+rand()*.143;
+    const spread=.049+rand()*.245,shimmer=rand()*20;
+    const steps=rim?210:315;
+    for(let i=0;i<count;i++){
+      const u=(rand()+rand()+rand()-1.5)*1.25, width=spread*u;
+      const phase=bend+.23*u, freq=rand()*TAU;
+      const tremor=rand()*.004;
+      const brightness=energy*(.013+pow(rand(),4)*.18)*(i%23===0?2.1:1);
+      const z=rand(),drift=offset+u*.073+(z-.5)*.042;
+      const glow=.32+rand()*.62,disp=.78+.21*rand()+.24*u;
+      let lastX=0,lastY=0;
+      for(let k=0;k<=steps;k++){
+        const t=k/steps;
+        let r,angle,amp;
+        if(rim){
+          r=.941+.051*sin(knot)+u*.032+.017*sin(t*7+phase)+.006*sin(21*t+u+knot);
+          angle=base+2.85*t+width;
+          amp=sin(Math.PI*t)*.73;
+        } else {
+          r=startR+(endR-startR)*t+drift*.195;
+          angle=base+study.spin*(winding*log(r+.12)+.85*r)+width*(.62+.57*cos(8*r+phase))+
+            .29*sin(5*r+phase)+.084*sin(r*12+knot+width)+.024*sin(r*27+phase+.36*u);
+          const gate=clamp(t*8.9)*clamp((1-t)*6);
+          amp=gate*(.16+.84*pow(.5+.5*cos(8.6*r+phase),2))*(.63+1.08*r);
+        }
+        r+=tremor*sin(46*t+freq)+bulge*sin(angle*3+phase+2.8*r)*r*(1-r);
+        const ringX=cos(angle),ringY=sin(angle);
+        const xx=r*ringX+eyeX*(1-r*r),yy=r*ringY*(.73+.27*r)+eyeY*(1-r*r);
+        const gx=xx*scale+size*.5,gy=yy*scale+size*.5,ix=floor(gx),iy=floor(gy),j=iy*size+ix,dx=gx-ix,dy=gy-iy;
+        const distortion=(.12+1.02*sin(min(1,r)*Math.PI*.958))*disp;
+        const wx=((1-dy)*(xMap[j]*(1-dx)+xMap[j+1]*dx)+dy*(xMap[j+size]*(1-dx)+xMap[j+size+1]*dx))*distortion;
+        const wy=((1-dy)*(yMap[j]*(1-dx)+yMap[j+1]*dx)+dy*(yMap[j+size]*(1-dx)+yMap[j+size+1]*dx))*distortion;
+        const x=center+R*(xx+wx),y=center+R*(yy+wy);
+        if(k){
+          const sx=x-lastX,sy=y-lastY,len=sqrt(sx*sx+sy*sy),n=1+floor(len*.96);
+          const sparkle=.62+.38*cos(knot+12*r+angle*2+drift*7);
+          const value=brightness*amp*(.35+.65*sparkle)*(.42+.58*pow(cos((t-glow)*3.6),2))*
+            (1+.52*sin(3*angle+shimmer+2*t)+.16*cos(7*angle))*min(11,len)/n;
+          for(let s=0;s<n;s++) deposit(lastX+sx*s/n,lastY+sy*s/n,value);
+          if(rand()<.045){
+            const d=pow(rand(),3)*.075*R+.8;
+            deposit(x+(rand()-.5)*d,y+(rand()-.5)*d,rand()*rand()*amp*.46);
+          }
+        }
+        lastX=x;lastY=y;
+      }
+    }
+  }
+    // A looser shell of grazing trajectories catches the light near the limb.
+  for(let group=0;group<32;group++){
+    const a0=rand()*TAU,bend=rand()*TAU,winding=(rand()-.48)*.46;
+    const atR=.63+rand()*.41,glare=rand()*.15,length=1.38+rand()*2.86;
+    for(let i=0;i<18;i++){
+      const j=(rand()-.5),bright=pow(rand(),3)*.236+.013;
+      const r0=atR+j*.10;
+      const hue=rand()*TAU;
+      for(let k=0;k<850;k++){
+        const t=k/850,a=a0+t*length;
+        const r=r0+winding*(t-.5)+.047*sin(4*a+bend+.9*j)+.013*sin(11*a-bend+3*j)+.003*cos(23*a+hue);
+        const x=center+R*r*cos(a),y=center+R*r*sin(a);
+        const value=bright*sin(t*3.142)*(.28+.72*pow(cos(3*a+bend),2))*(1-clamp((r-1.004)*5.8));
+        deposit(x,y,value);
+        if(rand()<glare) deposit(x+(rand()-.5)*31,y+(rand()-.5)*31,value*8.4*rand());
+      }
+    }
+  }
+  const half=w/2,low=new Float32Array(half*half);
+  for(let y=0;y<half;y++){
+    for(let x=0;x<half;x++){
+      const k=2*(y*w+x);
+      low[y*half+x]=(ink[k]+ink[k+1]+ink[k+w]+ink[k+w+1])*.25;
+    }
+  }
+  const small=diffusion(ink,w,3),broad=diffusion(low,half,8),aura=diffusion(broad,half,24);
+  const img=new ImageData(w,w),rgba=img.data;
+  const ramp=C.light.map(hex),tint=study.tint;
+  const lut=Array.from({length:4096},(_,i)=>{
+    const v=min(7.999,8*pow(1-exp(-i/900),.79)),k=floor(v);
+    return ramp[k].map((ch,c)=>min(255,round((ch+(ramp[k+1][c]-ch)*(v-k))*tint[c])));
+  });
+  for(let j=0;j<w;j++){
+    const y=(j-center)/R;
+    for(let i=0;i<w;i++){
+      const x=(i-center)/R,k=j*w+i,h=k*4,d2=x*x+y*y;
+      const side=1.00-.25*y-.14*x-.33*d2*d2;
+      const lowIndex=(j>>1)*half+(i>>1);
+      const energy=ink[k]*1.67+small[k]*.50+broad[lowIndex]*.33+aura[lowIndex]*.29;
+      const exposure=(study.exposure??1)*max(.54,side)*energy*(1.24+.83*max(0,1-d2))+.069*max(0,1-d2);
+      const color=lut[min(4095,max(0,floor(exposure*1024)))];
+      rgba[h]=color[0];rgba[h+1]=color[1];rgba[h+2]=color[2];
+      rgba[h+3]=round(255*clamp(max((1.115-d2)*5.2,energy*18)));
+    }
+  }
+  return img;
+}
+</script>
+<script>
+'use strict';
+const {colors:C,art:A,ui:words,studies}=IONWAKE;
+const $=id=>document.getElementById(id);
+// Sparse ejecta, dusty at the rim, isolated farther out.
+function makeDust(study) {
+  const rand=random(study.seed^0x62e9),R=A.resolution,w=round(R*3.05),layer=surface(w);
+  const g=layer.getContext('2d');
+  g.translate(w/2,w/2);
+  for(let i=0;i<A.starCount;i++){
+    const a=rand()*TAU;
+    const mag=.88+.55*pow(rand(),3)+.055*sin(a*7)+.028*sin(a*17);
+    const d=(mag+.11*(rand()-.5)),p=a+.26*d;
+    const power=(1-clamp((d-1.05)*2.08))*(.75+.25*sin(5*a+6*d));
+    const radius=.50+pow(rand(),5)*2.30;
+    const x=cos(p)*d*R,y=sin(p)*d*R;
+    const alpha=rand()*power*(radius>1?.99:.69);
+    if(alpha<.02) continue;
+    g.fillStyle=fade(rand()>.82?C.ice:C.blue,alpha);
+    g.fillRect(x,y,radius,radius);
+  }
+  return layer;
+}
+function makeOrbits(study) {
+  const rand=random(study.seed^0xa543);
+  return study.orbits.map(([a,b,offset,count,size,phase],i)=>{
+    const beads=Array.from({length:count},(_,j)=>{
+      const pos=TAU*(j+(rand()-.5)*.55)/count+phase;
+      let radius=.013+pow(rand(),2.1)*.048;
+      if(j%7===2) radius=.063+rand()*.025;
+      if(j===floor(count*.355)) radius=.081;
+      if(j%5===1) radius*=.62; if(j===14) radius=.075; if(j===10) radius=.051; if(j===6) radius=.06;
+      return {pos,r:radius*size};
+    });
+    return {a,b,tilt:(study.tilt+offset)*TAU/360,size,beads,speed:(.87+i*.12)*TAU/A.orbitPeriod};
+  });
+}
+function makeScene(study,pixels=makeVortex(study,A,C)) {
+  const sphere=surface(pixels.width,pixels.height);
+  sphere.getContext('2d').putImageData(pixels,0,0);
+  const reflection=surface(150);
+  reflection.getContext('2d').drawImage(sphere,0,0,150,150);
+  return {study,sphere,reflection,dust:makeDust(study),rings:makeOrbits(study)};
+}
+// Draw the first frame now. Warm the two remaining fields on one local worker.
+// The same renderer runs on demand if the browser disallows blob workers.
+function prepareStudies(){
+  if(!('Worker' in window))return;
+  const queue=studies.map((_,i)=>i).filter(i=>!cache.has(i));
+  const workerCode=$('field').textContent+`
+    self.onmessage=({data})=>{
+      const {study,index,art,colors}=data;
+      const pixels=makeVortex(study,art,colors);
+      self.postMessage({index,pixels},[pixels.data.buffer]);
+    };`;
+  const uri=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
+  let worker;
+  function finish(){worker?.terminate();URL.revokeObjectURL(uri)}
+  function next(){
+    const index=queue.shift();
+    if(index===undefined){finish();return}
+    if(cache.has(index)){next();return}
+    worker.postMessage({study:studies[index],index,art:A,colors:C});
+  }
+  try{
+    worker=new Worker(uri);
+    worker.onerror=finish;
+    worker.onmessage=({data:{index,pixels}})=>{
+      if(!cache.has(index))cache.set(index,makeScene(studies[index],pixels));
+      next();
+    };
+    next();
+  }catch{finish()}
+}
+
+/* A bead sprite is lit from the direction of the core. The small reflected
+   arc and the caustic on its opposite rim are drawn separately. */
+function makeGlass(light) {
+  const layer=surface(216),g=layer.getContext('2d'),c=C.glass;
+  g.translate(108,108);
+  const gradient=(x,y,r,stops)=>radial(g,x,y,r,stops);
+  disc(g,0,0,99,gradient(0,0,99,[[0,fade(c[0],0)],[.69,fade(c[0],0)],[.735,fade(c[0],.44)],[.86,fade(c[2],.19)],[1,fade(c[3],0)]]));
+  g.save();g.beginPath();g.arc(0,0,74,0,TAU);g.clip();
+  disc(g,0,0,75,gradient(5,-9,85,[
+    [0,fade(c[0],.58)],[.47,fade(c[0],.89)],[.65,fade(c[1],.82)],
+    [.79,fade(c[2],.92)],[.94,fade(c[4],.87)],[1,c[1]]
+  ]));
+  disc(g,0,0,75,gradient(-18,68,83,[
+    [0,fade(c[5],.88)],[.1,fade(c[4],.66)],[.48,fade(c[3],.35)],[1,fade(c[2],0)]
+  ]));
+  g.globalAlpha=.55+.45*light;
+  disc(g,0,0,75,gradient(22,-62,75,[[0,c[5]],[.18,c[4]],[.52,fade(c[3],.8)],[1,fade(c[2],0)]]));
+  const reflection=g.createLinearGradient(0,-62,0,-1);
+  reflection.addColorStop(0,fade(c[5],.78));reflection.addColorStop(.55,fade(c[4],.26));reflection.addColorStop(1,fade(c[3],0));
+  g.beginPath();g.ellipse(3,-32,60,30,-.16,0,TAU);g.fillStyle=reflection;g.fill();
+  function glint(x,y,rx,ry,a,color){
+    g.beginPath();g.ellipse(x,y,rx,ry,a,0,TAU);g.fillStyle=color;g.fill();
+  }
+  glint(27,-54,21,6,.36,c[5]);glint(-22,-48,8,5,-.52,c[5]);
+  glint(-36,49,13,4,.54,c[5]);glint(-49,-30,4,4,0,c[4]);
+  glint(53,25,2.2,8,.45,c[4]);glint(18,-47,4,4,0,c[5]);
+  g.restore();
+  const edge=g.createLinearGradient(0,-74,0,74);
+  [[0,c[5]],[.22,c[4]],[.54,fade(c[3],.46)],[.78,fade(c[2],.75)],[1,c[5]]].forEach(([k,v])=>edge.addColorStop(k,v));
+  g.strokeStyle=edge;g.lineWidth=2.7;g.beginPath();g.arc(0,0,73.3,0,TAU);g.stroke();
+  return layer;
+}
+const beadSprites=[makeGlass(.22),makeGlass(1)];
+function orbitLayer(g,scene,time,front,compact){
+  const draw=[];
+  const arcStart=front?0:Math.PI;
+  for(let i=scene.rings.length-1;i>=0;i--){
+    const ring=scene.rings[i],a=ring.a*(compact?(scene.study.tilt>0?.89:.805):1),b=ring.b,angle=ring.tilt;
+    const ca=cos(angle),sa=sin(angle);
+    g.save();
+    g.rotate(angle);
+    const thread=g.createLinearGradient(-a,0,a,0);
+    for(const [p,col,k] of [[0,C.ice,.92],[.14,C.blue,.46],[.37,C.ice,.98],[.60,C.white,.82],[.83,C.blue,.6],[1,C.ice,.95]])
+      thread.addColorStop(p,fade(col,k*(front?.95:.56)));
+    g.beginPath();
+    g.ellipse(0,0,a,b,0,arcStart,arcStart+Math.PI);
+    g.globalAlpha=i===0?1:i===1?.73:.50;
+    g.lineWidth=.0045;g.strokeStyle=thread;g.stroke();
+    if(i===0 || i===2){
+      g.beginPath();g.ellipse(0,0,a-.035,b+.018,.006,arcStart,arcStart+Math.PI);
+      g.globalAlpha*=.46;g.lineWidth=.0018;g.strokeStyle=C.ice;g.stroke();
+    }
+    g.restore();
+    for(const bead of ring.beads){
+      const t=bead.pos+time*ring.speed,d=sin(t);
+      if((d>=0)!==front)continue;
+      const p=a*cos(t),q=b*d;
+      const x=ca*p-sa*q,y=sa*p+ca*q;
+      const radius=bead.r*(.90+.24*d);
+      draw.push({x,y,radius,d});
+    }
+  }
+  draw.sort((p,q)=>p.d-q.d);
+  for(const {x,y,radius:r,d} of draw){
+    const facing=Math.atan2(-x,y);
+    g.save();g.translate(x,y);g.rotate(facing*.70-.31+sin(r*551)*.24);
+    g.globalAlpha=front?1:.85;
+    const sz=1.46*r;
+    g.drawImage(beadSprites[front?1:0],-sz,-sz,sz*2,sz*2);
+    if(r>.028) {
+      // A moving reflection of the spiral curves around the illuminated cap.
+      g.save();
+      g.beginPath();g.arc(0,0,r*.965,0,TAU);g.clip();
+      g.globalCompositeOperation='screen';g.globalAlpha=front?.48:.32;
+      g.translate(.08*r,-.58*r);g.scale(r*1.44,r*.51);
+      g.rotate(facing-time*TAU/A.turnPeriod);
+      g.drawImage(scene.reflection,-1.37,-1.37,2.74,2.74);
+      g.restore();
+    }
+    if(r<.015) disc(g,-r*.23,-r*.55,r*.32,fade(C.white,.76));
+    g.restore();
+  }
+}
+function drawScene(g,scene,time,compact){
+  const w=g.canvas.width,h=g.canvas.height,R=h/3.24;
+  const t=TAU*time/A.turnPeriod*scene.study.spin;
+  g.save();g.setTransform(R,0,0,R,w/2,h/2);
+  g.fillStyle=C.black;g.fillRect(-2.21,-1.63,4.42,3.26);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  disc(g,0,0,1.61,radial(g,0,0,1.61,[
+    [0,fade(C.sea,.42)],[.51,fade(C.sea,.41)],[.68,fade(C.sea,.122)],[.84,fade(C.sea,.033)],[1,fade(C.sea,0)]
+  ]));
+  orbitLayer(g,scene,time,false,compact);
+  g.save();g.rotate(t);const d=A.fieldRadius;
+  g.drawImage(scene.sphere,-d,-d,d*2,d*2);
+  g.restore();
+  g.save();g.rotate(-.68*t);
+  g.globalCompositeOperation='lighter';g.drawImage(scene.dust,-1.525,-1.525,3.05,3.05);
+  g.restore();
+  orbitLayer(g,scene,time,true,compact);
+  g.restore();
+}
+
+const gallery=$('gallery'),canvas=$('art'),ctx=canvas.getContext('2d',{alpha:false});
+const preference=matchMedia('(prefers-reduced-motion:reduce)');
+const menu=$('studyList'),trigger=$('studyMenu'),motion=$('motion'),picker=$('picker');
+const cache=new Map(),slug=s=>s.name.toLowerCase().replaceAll(' ','-');
+const studyHash=s=>'#study/'+slug(s);
+let current=-1,scene,inDetail=false,paused=preference.matches,time=0,previous=0,frame=0,compact=false;
+function paint(){drawScene(ctx,scene,time,compact)}
+function resize(){
+  const r=canvas.getBoundingClientRect(),scale=min(2.4,max(1.5,devicePixelRatio),2640/r.width);
+  const width=round(r.width*scale),height=round(r.height*scale);
+  compact=gallery.getBoundingClientRect().width/(r.height/3.24*4.4)<.95;
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+  paint();
+}
+function tick(now){
+  if(previous && now-previous<32){frame=requestAnimationFrame(tick);return}
+  if(previous)time+=min(.12,(now-previous)/1000);
+  previous=now;paint();
+  frame=requestAnimationFrame(tick);
+}
+function syncMotion(){
+  cancelAnimationFrame(frame);previous=0;
+  motion.dataset.paused=String(paused);
+  motion.title=paused?words.play:words.pause;
+  motion.setAttribute('aria-label',motion.title);
+  if(!paused&&!document.hidden&&!$('about').open)frame=requestAnimationFrame(tick);
+}
+motion.onclick=()=>{paused=!paused;syncMotion()};
+preference.addEventListener('change',()=>{paused=preference.matches;syncMotion()});
+document.addEventListener('visibilitychange',syncMotion);
+function setMenu(show,focus=false){
+  menu.hidden=!show;
+  trigger.setAttribute('aria-expanded',String(show));
+  if(focus) (show?menu.children[current]:trigger).focus();
+}
+trigger.onclick=()=>setMenu(menu.hidden);
+trigger.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();setMenu(true,true)}};
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!trigger.contains(e.target))setMenu(false)});
+document.addEventListener('focusin',e=>{if(!menu.contains(e.target)&&!trigger.contains(e.target))setMenu(false)});
+$('aboutButton').onclick=()=>{$('about').showModal();syncMotion()};
+$('close').onclick=()=>$('about').close();
+$('about').onclose=syncMotion;
+$('about').onclick=e=>{
+  const r=$('about').getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('about').close();
+};
+function showStudy(index,detail=false){
+  const study=studies[index],changed=index!==current;
+  if(changed){
+    if(!cache.has(index))cache.set(index,makeScene(study));
+    scene=cache.get(index);current=index;time=0;previous=0;
+    const lines=study.name.split(' ').map((word,i)=>{
+      const s=document.createElement('span'),gap=word.search(/ea/i)+1;
+      s.textContent=(i?' ':'')+word;
+      if(gap){
+        const tail=document.createElement('span');
+        tail.className='kern';tail.textContent=word.slice(gap);
+        s.textContent=(i?' ':'')+word.slice(0,gap);s.append(tail);
+      }
+      return s;
+    });
+    $('title').replaceChildren(...lines);
+    $('title').setAttribute('aria-label',study.name);
+    canvas.setAttribute('aria-label',study.alt);
+    $('caption').textContent=study.caption;
+    $('details').textContent=study.note;
+    $('studyName').textContent=study.name;
+    $('view').href=studyHash(study);
+    $('angle').textContent=(study.tilt<0?'−':'+')+abs(study.tilt)+'°';
+    $('paths').textContent=study.orbits.length;
+    $('beads').textContent=study.orbits.reduce((n,o)=>n+o[3],0);
+    studies.forEach((s,i)=>{
+      picker.children[i].setAttribute('aria-pressed',String(i===index));
+      menu.children[i].setAttribute('aria-current',String(i===index));
+    });
+  }
+  document.title=study.name+' — '+IONWAKE.brand;
+  const switched=inDetail!==detail;
+  inDetail=detail;
+  gallery.classList.toggle('detail',detail);
+  $('detail').hidden=!detail;
+  if(switched)window.scrollTo(0,0);
+  resize();
+  if((switched||changed)&&!preference.matches&&document.readyState==='complete'){
+    const options={duration:420,easing:'ease-out'};
+    canvas.animate([{opacity:.4},{opacity:1}],options);
+    (detail?$('detail'):$('captionBlock')).animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],options);
+  }
+}
+// The library embeds this file in a sandbox. Keep that preview's location unchanged.
+const standalone = window.self === window.top;
+function choose(i){
+  setMenu(false);
+  showStudy(i,inDetail);
+  if(!standalone)return;
+  if(inDetail)history.replaceState(history.state,'',studyHash(studies[i]));
+  else history.replaceState({index:i},'',location.pathname+location.search);
+}
+function visit(){
+  const i=studies.findIndex(s=>studyHash(s)===location.hash);
+  const last=inDetail;
+  showStudy(i<0?(history.state?.index??max(0,current)):i,i>=0);
+  if(inDetail!==last)$(inDetail?'back':'view').focus();
+}
+$('view').onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  e.preventDefault();
+  if(standalone){
+    history.replaceState({index:current},'',location.href);
+    history.pushState({fromGallery:true},'',studyHash(studies[current]));
+  }
+  showStudy(current,true);$('back').focus();
+};
+function goBack(){
+  if(standalone && history.state?.fromGallery) history.back();
+  else {
+    if(standalone)history.replaceState({index:current},'',location.pathname+location.search);
+    showStudy(current,false);$('view').focus();
+  }
+}
+$('back').onclick=goBack;
+window.addEventListener('popstate',visit);
+document.addEventListener('keydown',e=>{
+  if($('about').open||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='Escape'){
+    if(!menu.hidden)setMenu(false,true);
+    else if(inDetail)goBack();
+    return;
+  }
+  const dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+  if(!dir)return;
+  if(menu.contains(e.target)){
+    e.preventDefault();
+    const index=[...menu.children].indexOf(e.target);
+    menu.children[(index+dir+studies.length)%studies.length].focus();
+  }else if(picker.contains(e.target)||(!inDetail&&menu.hidden&&['ArrowRight','ArrowLeft'].includes(e.key))){
+    e.preventDefault();
+    const i=picker.contains(e.target)?[...picker.children].indexOf(e.target):current;
+    choose((i+dir+studies.length)%studies.length);
+    picker.children[current].focus({preventScroll:true});
+  }
+});
+$('save').onclick=()=>{
+  const shot=surface(A.exportWidth,round(A.exportWidth*3.24/4.4));
+  drawScene(shot.getContext('2d'),scene,time,compact);
+  const filename=IONWAKE.brand+'-'+slug(studies[current])+'.png';
+  shot.toBlob(blob=>{
+    if(!blob)return;
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);link.download=filename;link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+  },'image/png');
+};
+for(const node of document.querySelectorAll('[data-copy]'))node.textContent=words[node.dataset.copy];
+for(const char of IONWAKE.brand) {
+  const glyph=document.createElement('span');
+  glyph.textContent=char;if(char.toLowerCase()==='a')glyph.className='cut';
+  $('brand').append(glyph);
+}
+$('close').setAttribute('aria-label',words.close);
+picker.setAttribute('aria-label',words.index);
+for(const text of words.aboutText){
+  const p=document.createElement('p');p.textContent=text;$('about').append(p);
+}
+studies.forEach((study,i)=>{
+  const n=String(i+1).padStart(2,'0');
+  const btn=document.createElement('button'),hint=document.createElement('span');
+  btn.textContent=n;hint.className='hint';hint.textContent=study.name;btn.append(hint);
+  btn.setAttribute('aria-label',n+' '+study.name);
+  btn.onclick=()=>choose(i);
+  picker.append(btn);
+  const option=document.createElement('button'),code=document.createElement('span');
+  code.textContent=n;option.append(code,study.name);
+  option.onclick=()=>{choose(i);trigger.focus({preventScroll:true})};
+  menu.append(option);
+});
+visit();syncMotion();
+new ResizeObserver(resize).observe(canvas);
+requestAnimationFrame(prepareStudies);
+</script>
+</body>
+</html>

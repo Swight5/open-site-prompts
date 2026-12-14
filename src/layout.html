@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; frame-src 'self' blob:; worker-src blob:; form-action 'none'; base-uri 'none'">
+<title>Open Site Prompts</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v13h1"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-4-4 4 4-4 4M3 18h2c1.7 0 3.1-1.1 4.4-2.7M14.5 8C15.5 6.8 16.3 6 18 6h3m-4-4 4 4-4 4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+</svg>
+<header>
+  <div class="logo"><svg width="31" height="30" viewBox="0 0 32 30" aria-hidden="true"><path d="M1 9 13 2v19L1 28ZM10 9 22 2v19l-12 7ZM19 9l12-7v19l-12 7Z" stroke="white" stroke-width="1.6" fill="currentColor"/></svg>Open Site Prompts</div>
+  <button class="small mobile" id="browse">Browse</button>
+  <div class="helpbar"><button id="demos">Demos</button><button id="help" aria-label="How to use">How to use</button><a href="https://github.com/Swight5/open-site-prompts" target="_blank" rel="noreferrer">GitHub <svg class="ico"><use href="#external"/></svg></a></div>
+</header>
+<div class="shell">
+  <div id="shade" hidden></div>
+  <aside aria-label="Prompt library" id="directory">
+    <div class="tools">
+      <div class="row"><h2>Library <span id="total"></span></h2><button id="favorites" aria-pressed="false"><svg class="ico"><use href="#bookmark"/></svg>Saved <span id="savedCount">0</span></button><button class="icon mobile" aria-label="Close library" id="dismiss"><svg class="ico"><use href="#close"/></svg></button></div>
+      <div class="search"><svg class="ico"><use href="#search"/></svg><input id="query" type="search" aria-label="Search prompts" placeholder="Find a design or a detail" autocomplete="off"><kbd>/</kbd></div>
+      <select id="category" aria-label="Category"><option value="">All categories</option></select>
+      <div class="row caption"><span id="matches" aria-live="polite"></span><button id="clear" hidden>Clear filters</button></div>
+    </div>
+    <nav id="results" aria-label="Matching designs"></nav>
+  </aside>
+  <main id="workspace" tabindex="-1">
+    <div class="content">
+      <div class="row pager">
+        <div class="row" id="path"></div>
+        <div class="row">
+          <button id="random" class="plain" title="Pick another matching prompt"><svg class="ico"><use href="#shuffle"/></svg>Shuffle</button>
+          <button id="star" class="plain" aria-pressed="false"><svg class="ico"><use href="#bookmark"/></svg><span>Save</span></button>
+        </div>
+      </div>
+      <section class="cover" id="cover" aria-labelledby="title">
+        <canvas id="art" aria-hidden="true"></canvas>
+        <div class="identity"><h1 id="title"></h1><p id="purpose"></p><a id="source" target="_blank" rel="noreferrer">Reference gallery <svg class="ico"><use href="#external"/></svg></a></div>
+        <div id="swatches" aria-label="Sampled colors"></div>
+      </section>
+      <div id="provenance"></div>
+      <div class="desk">
+        <form id="settings" autocomplete="off">
+          <div class="row"><h2>Customize</h2><button id="resetBrief" type="button">Reset</button></div>
+          <div class="choices" role="group" aria-label="Build mode">
+            <button type="button" data-mode="close">Close match</button><button type="button" data-mode="remix">Remix</button><button type="button" data-mode="ask">Ask me</button>
+          </div>
+          <p class="hint" id="guide"></p>
+          <label>Brand<input name="brand" maxlength="120"></label>
+          <label>Site purpose<textarea name="purpose" rows="2" maxlength="650"></textarea></label>
+          <label>Audience<input name="audience" placeholder="Who is this for?" maxlength="250"></label>
+          <label>Primary action<input name="action" placeholder="e.g. Book a visit" maxlength="250"></label>
+          <details><summary>Style, stack and other details</summary>
+            <label>Color direction<input name="palette" placeholder="e.g. Warm white, ink, #E4572E" maxlength="200"></label>
+            <label>Delivery<select name="stack">
+              <option value="">Single HTML file</option>
+              <option value="Deliver a runnable React project with typed components, local CSS and setup instructions.">React &amp; TypeScript</option>
+              <option value="Deliver a runnable Next.js App Router project, including all files and setup instructions. Use client components only for interactions.">Next.js</option>
+              <option value="Build the functional page directly in this site's existing editor, using its native components and styles.">Site builder</option>
+            </select></label>
+            <label>Other requirements<textarea name="notes" rows="3" placeholder="What else should change?" maxlength="1600"></textarea></label>
+          </details>
+        </form>
+        <section class="output" aria-label="Generated prompt">
+          <div class="row"><h2>Prompt</h2><div class="row actions"><button class="icon" title="Download prompt" aria-label="Download prompt" id="export"><svg class="ico"><use href="#down"/></svg></button><button class="solid" id="copyText"><svg class="ico"><use href="#copy"/></svg><span>Copy prompt</span></button></div></div>
+          <textarea id="prompt" aria-label="Your prompt" readonly spellcheck="false"></textarea>
+          <div class="row caption"><span id="words"></span><span id="notice" role="status">Ready to copy</span></div>
+        </section>
+      </div>
+      <footer>Independent community edition · MIT licensed · <span id="edition"></span></footer>
+    </div>
+  </main>
+</div>
+<dialog id="manual" aria-labelledby="instructions">
+  <div class="row"><h2 id="instructions">Using a prompt</h2><form method="dialog"><button aria-label="Close help" class="icon"><svg class="ico"><use href="#close"/></svg></button></form></div>
+  <ol><li>Search for a layout, subject or listing title. The abstract covers use colors sampled from the reference. Visit the linked gallery to see the original work.</li>
+    <li>Keep the suggested brief or enter your own. Choose <b>Close match</b> for the original layout, <b>Remix</b> for a new theme, or <b>Ask me</b> for a guided chat.</li>
+    <li>Copy the prompt into a new coding chat. You can add your own reference screenshot and assets. Run the result, then ask for one concrete change at a time.</li></ol>
+  <p>Use <kbd>/</kbd> to search. Bookmarks stay in this browser when local storage is available. Drafts last until you close or refresh this page. Download your prompt to keep your changes.</p>
+  <p>These prompts are independently written. RecordMee and the featured creators have no affiliation with this library.</p>
+</dialog>
+<dialog id="viewer" aria-label="Live examples">
+  <div class="row">
+    <select id="demo" aria-label="Choose example"><option>Ionwake · 008</option><option>Dewline · 019</option><option>Scorchline · 214</option></select>
+    <button id="useDemo" class="plain">Use prompt</button>
+    <button id="saveDemo" class="icon" title="Save website" aria-label="Save website"><svg class="ico"><use href="#down"/></svg></button>
+    <button id="closeDemo" class="icon" aria-label="Close example"><svg class="ico"><use href="#close"/></svg></button>
+  </div>
+  <iframe title="Interactive example" id="stage" sandbox="allow-scripts allow-downloads"></iframe>
+</dialog>
+<script id="examples" type="application/json">/*EXAMPLES*/</script>
+<script id="data" type="application/json">/*CATALOG*/</script>
+<script>/*ENGINE*/</script>
+<script>/*UI*/</script>
+</body></html>
