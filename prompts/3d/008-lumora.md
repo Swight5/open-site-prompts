@@ -6,6 +6,14 @@ Ionwake · a showcase for generative image experiments
 
 [Reference gallery](https://recordmee.com/sections/3d) · Listing 52 · Video frame
 
+## Try Ionwake
+
+[![Ionwake website preview](../../docs/ionwake.jpg)](https://swight5.github.io/open-site-prompts/examples/ionwake.html)
+
+**[Launch demo](https://swight5.github.io/open-site-prompts/examples/ionwake.html)** · [Customize prompt 008](https://swight5.github.io/open-site-prompts/#008) · [Download HTML](https://github.com/Swight5/open-site-prompts/releases/download/v1.0.0/ionwake.html) · [Source code](../../examples/ionwake.html)
+
+Switch between three orbital studies, open a detail view and save the artwork. This build used the suggested brand and composition.
+
 ## Copy into a new chat
 
 ```text

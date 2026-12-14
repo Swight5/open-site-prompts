@@ -6,6 +6,14 @@ Glass Sounding · a marine laboratory’s interactive field notes
 
 [Reference gallery](https://recordmee.com/sections/3d) · Listing 41 · Video frame
 
+## Try Dewline
+
+[![Dewline website preview](../../docs/dewline.jpg)](https://swight5.github.io/open-site-prompts/examples/dewline.html)
+
+**[Launch demo](https://swight5.github.io/open-site-prompts/examples/dewline.html)** · [Customize prompt 019](https://swight5.github.io/open-site-prompts/#019) · [Download HTML](https://github.com/Swight5/open-site-prompts/releases/download/v1.0.0/dewline.html) · [Source code](../../examples/dewline.html)
+
+Compare four water samples and watch the readings change. To recreate this variation, use the brand **Dewline**, the purpose **a water quality exhibit for museum visitors**, the audience **families exploring a science museum** and the action **Compare samples**.
+
 ## Copy into a new chat
 
 ```text

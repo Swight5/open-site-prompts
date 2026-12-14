@@ -6,6 +6,14 @@ Scorchline · small-batch pepper sauce shop
 
 [Reference gallery](https://recordmee.com/sections/food-drink) · Listing 0 · Video frame
 
+## Try Scorchline
+
+[![Scorchline website preview](../../docs/scorchline.jpg)](https://swight5.github.io/open-site-prompts/examples/scorchline.html)
+
+**[Launch demo](https://swight5.github.io/open-site-prompts/examples/scorchline.html)** · [Customize prompt 214](https://swight5.github.io/open-site-prompts/#214) · [Download HTML](https://github.com/Swight5/open-site-prompts/releases/download/v1.0.0/scorchline.html) · [Source code](../../examples/scorchline.html)
+
+Change heat levels, adjust the cart and try the demo checkout. Choose **Ask me** and reply “Surprise me. Keep the mustard layout and bottle composition. Use the default brand and build a functional offline cart and local checkout.”
+
 ## Copy into a new chat
 
 ```text

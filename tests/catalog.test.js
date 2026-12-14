@@ -104,3 +104,20 @@ test('command line supports search, exact selection, customization and meaningfu
   assert.equal(run('unknown-key').status,1)
   assert.equal(run('008','--mode','bad').status,1)
 })
+
+test('each showcased prompt links to its own playable site, source and offline file', () => {
+  const home = read('README.md')
+  for (const [id,name] of [[8,'ionwake'],[19,'dewline'],[214,'scorchline']]) {
+    const item = catalog.find(e=>e.id===id)
+    const page = read(filename(item))
+    for (const content of [home,page]) {
+      assert.ok(content.includes('https://swight5.github.io/open-site-prompts/examples/'+name+'.html'))
+      assert.ok(content.includes('/releases/download/v1.0.0/'+name+'.html'))
+      assert.ok(content.includes('docs/'+name+'.jpg'))
+    }
+    assert.ok(page.includes('../../examples/'+name+'.html'))
+    assert.ok(home.includes(filename(item)))
+  }
+  assert.ok(home.includes('/docs/demo.mp4'))
+  assert.equal(readFileSync(path.join(root,'docs/demo.mp4')).toString('ascii',4,8),'ftyp')
+})

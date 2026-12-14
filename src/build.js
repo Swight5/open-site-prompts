@@ -18,6 +18,28 @@ function renderApp() {
     .replace('/*ENGINE*/', () => read('src/prompt.js'))
     .replace('/*UI*/', () => read('src/library.js'))
 }
+const showcase = {
+  8: ['Ionwake', 'Switch between three orbital studies, open a detail view and save the artwork. This build used the suggested brand and composition.'],
+  19: ['Dewline', 'Compare four water samples and watch the readings change. To recreate this variation, use the brand **Dewline**, the purpose **a water quality exhibit for museum visitors**, the audience **families exploring a science museum** and the action **Compare samples**.'],
+  214: ['Scorchline', 'Change heat levels, adjust the cart and try the demo checkout. Choose **Ask me** and reply “Surprise me. Keep the mustard layout and bottle composition. Use the default brand and build a functional offline cart and local checkout.”']
+}
+function demoBlock(id) {
+  if (!showcase[id]) return ''
+  const [name, note] = showcase[id]
+  const slug = name.toLowerCase()
+  const live = 'https://swight5.github.io/open-site-prompts/'
+  const demo = live + 'examples/' + slug + '.html'
+  const download = 'https://github.com/Swight5/open-site-prompts/releases/download/v1.0.0/' + slug + '.html'
+  return `## Try ${name}
+
+[![${name} website preview](../../docs/${slug}.jpg)](${demo})
+
+**[Launch demo](${demo})** · [Customize prompt ${number(id)}](${live}#${number(id)}) · [Download HTML](${download}) · [Source code](../../examples/${slug}.html)
+
+${note}
+
+`
+}
 function markdown(e) {
   const ref = e.evidence === 'poster' ? 'Static poster only' : 'Video frame'
   return `[All prompts](../../CATALOG.md) / [${e.category}](./README.md) / ${number(e.id)}
@@ -28,7 +50,7 @@ ${e.brand} · ${e.purpose}
 
 [Reference gallery](${e.source}) · Listing ${e.referenceId} · ${ref}
 
-## Copy into a new chat
+${demoBlock(e.id)}## Copy into a new chat
 
 \`\`\`text
 ${compose(e)}
